@@ -205,4 +205,164 @@ public abstract class Anytime_scripts(IGrateTestContext context, ITestOutputHelp
 
         //await Context.DropDatabase(db);
     }
+
+    [Fact]
+    public async Task Are_reapplied_when_a_view_drifts_and_repair_is_enabled()
+    {
+        var db = TestConfig.RandomDatabase();
+        var config = DriftConfiguration(db, repairDrift: true);
+
+        await using (var migrator = Context.Migrator.WithConfiguration(config))
+        {
+            await migrator.Migrate();
+        }
+
+        Assert.Equal("original", await ReadDriftValue(db));
+        await ReplaceDriftView(db);
+
+        await using (var migrator = Context.Migrator.WithConfiguration(config))
+        {
+            await migrator.Migrate();
+        }
+
+        Assert.Equal("original", await ReadDriftValue(db));
+        Assert.Equal(2, await CountScripts(db));
+
+        await using (var migrator = Context.Migrator.WithConfiguration(config))
+        {
+            await migrator.Migrate();
+        }
+
+        Assert.Equal(2, await CountScripts(db));
+    }
+
+    [Fact]
+    public async Task Are_not_reapplied_when_a_view_drifts_and_repair_is_disabled()
+    {
+        var db = TestConfig.RandomDatabase();
+        var config = DriftConfiguration(db, repairDrift: false);
+
+        await using (var migrator = Context.Migrator.WithConfiguration(config))
+        {
+            await migrator.Migrate();
+        }
+
+        await ReplaceDriftView(db);
+
+        await using (var migrator = Context.Migrator.WithConfiguration(config))
+        {
+            await migrator.Migrate();
+        }
+
+        Assert.Equal("drifted", await ReadDriftValue(db));
+        Assert.Equal(1, await CountScripts(db));
+    }
+
+    [Fact]
+    public async Task Are_not_reapplied_when_repair_is_enabled_and_the_view_is_unchanged()
+    {
+        var db = TestConfig.RandomDatabase();
+        var config = DriftConfiguration(db, repairDrift: true);
+
+        await using (var migrator = Context.Migrator.WithConfiguration(config))
+        {
+            await migrator.Migrate();
+        }
+
+        await using (var migrator = Context.Migrator.WithConfiguration(config))
+        {
+            await migrator.Migrate();
+        }
+
+        Assert.Equal("original", await ReadDriftValue(db));
+        Assert.Equal(1, await CountScripts(db));
+    }
+
+    [Fact]
+    public async Task Do_not_reapply_one_time_scripts_when_a_view_drifts()
+    {
+        var db = TestConfig.RandomDatabase();
+        var parent = CreateRandomTempDirectory();
+        var knownFolders = Folders.Default;
+        var up = knownFolders[Up];
+        Assert.NotNull(up);
+        WriteSql(parent, up.Path, "01_drift.sql", RequiredDriftSql(Context.Sql.RepeatableDriftView));
+
+        var config = GrateConfigurationBuilder.Create(Context.DefaultConfiguration)
+            .WithConnectionString(Context.ConnectionString(db))
+            .WithFolders(knownFolders)
+            .WithSqlFilesDirectory(parent)
+            .RepairDrift()
+            .Build();
+
+        await using (var migrator = Context.Migrator.WithConfiguration(config))
+        {
+            await migrator.Migrate();
+        }
+
+        await ReplaceDriftView(db);
+
+        await using (var migrator = Context.Migrator.WithConfiguration(config))
+        {
+            await migrator.Migrate();
+        }
+
+        Assert.Equal("drifted", await ReadDriftValue(db));
+        Assert.Equal(1, await CountScripts(db));
+    }
+
+    private GrateConfiguration DriftConfiguration(string db, bool repairDrift)
+    {
+        var parent = CreateRandomTempDirectory();
+        var knownFolders = Folders.Default;
+        var views = knownFolders[Views];
+        Assert.NotNull(views);
+        WriteSql(parent, views.Path, "01_drift.sql", RequiredDriftSql(Context.Sql.RepeatableDriftView));
+
+        var builder = GrateConfigurationBuilder.Create(Context.DefaultConfiguration)
+            .WithConnectionString(Context.ConnectionString(db))
+            .WithFolders(knownFolders)
+            .WithSqlFilesDirectory(parent);
+
+        if (repairDrift)
+        {
+            builder.RepairDrift();
+        }
+
+        return builder.Build();
+    }
+
+    private async Task ReplaceDriftView(string db)
+    {
+        using var conn = Context.External.CreateDbConnection(db);
+        if (!string.IsNullOrWhiteSpace(Context.Sql.DropDriftView))
+        {
+            await conn.ExecuteAsync(Context.Sql.DropDriftView);
+        }
+
+        await conn.ExecuteAsync(RequiredDriftSql(Context.Sql.DriftedView));
+    }
+
+    private async Task<string> ReadDriftValue(string db)
+    {
+        using var conn = Context.External.CreateDbConnection(db);
+        return await conn.QuerySingleAsync<string>(RequiredDriftSql(Context.Sql.ReadDriftView));
+    }
+
+    private async Task<int> CountScripts(string db)
+    {
+        using var conn = Context.External.CreateDbConnection(db);
+        return await conn.ExecuteScalarAsync<int>(
+            $"SELECT COUNT(*) FROM {Context.Syntax.TableWithSchema("grate", "ScriptsRun")}");
+    }
+
+    private static string RequiredDriftSql(string? sql)
+    {
+        if (string.IsNullOrWhiteSpace(sql))
+        {
+            throw new InvalidOperationException("Drift view SQL is not configured for this provider.");
+        }
+
+        return sql;
+    }
 }

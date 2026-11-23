@@ -28,6 +28,14 @@ public record SqliteGrateTestContext(
     public override SqlStatements Sql => new()
     {
         SelectVersion = "SELECT sqlite_version();",
+        RepeatableDriftView = """
+            DROP VIEW IF EXISTS grate_drift
+            GO
+            CREATE VIEW grate_drift AS SELECT 'original' AS col
+            """,
+        DropDriftView = "DROP VIEW IF EXISTS grate_drift",
+        DriftedView = "CREATE VIEW grate_drift AS SELECT 'drifted' AS col",
+        ReadDriftView = "SELECT col FROM grate_drift",
     };
 
 

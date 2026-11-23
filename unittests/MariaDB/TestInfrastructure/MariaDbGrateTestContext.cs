@@ -26,6 +26,9 @@ public record MariaDbGrateTestContext(
     public override SqlStatements Sql => new()
     {
         SelectVersion = "SELECT VERSION()",
+        RepeatableDriftView = "CREATE OR REPLACE VIEW grate_drift AS SELECT 'original' AS col",
+        DriftedView = "CREATE OR REPLACE VIEW grate_drift AS SELECT 'drifted' AS col",
+        ReadDriftView = "SELECT col FROM grate_drift",
         SleepTwoSeconds = "SELECT SLEEP(2);",
         CreateUser = (_, user, password) => $"CREATE USER '{user}'@'%' IDENTIFIED BY '{password}';",
         GrantAccess = (db, user) =>

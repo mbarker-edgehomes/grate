@@ -128,8 +128,24 @@ internal record DbMigrator : IDbMigrator
 
         if (await ThisScriptIsAlreadyRun(scriptName, transactionHandling) && !IsEverytimeScript(scriptName, type))
         {
-            if (AnyTimeScriptForcedToRun(type, Configuration) || await ScriptHasChanged(scriptName, sql))
+            var textChanged = await ScriptHasChanged(scriptName, sql);
+            var drifted = false;
+            // Anytime definitions can be reapplied. One-time scripts stay recorded as already run.
+            if (!textChanged
+                && type == MigrationType.AnyTime
+                && Configuration.RepairDrift
+                && !AnyTimeScriptForcedToRun(type, Configuration))
             {
+                drifted = await ObjectDefinitionsDrifted(scriptName, sql);
+            }
+
+            if (AnyTimeScriptForcedToRun(type, Configuration) || textChanged || drifted)
+            {
+                if (drifted)
+                {
+                    Logger.LogWarning("Drift detected for '{ScriptName}'. Reapplying the script to correct database objects.", scriptName);
+                }
+
                 var changeHandling = DetermineChangeHandling(Configuration);
 
                 switch (type)
@@ -250,6 +266,35 @@ internal record DbMigrator : IDbMigrator
         return !_hashGenerator.Matches(sql, currentHash);
     }
 
+    private async Task<bool> ObjectDefinitionsDrifted(string scriptName, string sql)
+    {
+        var definitions = await Database.TryGetObjectDefinitions(sql);
+        if (definitions is null)
+        {
+            return false;
+        }
+
+        var currentHash = _hashGenerator.Hash(definitions);
+        var storedHash = await Database.GetDriftHash(scriptName);
+        return storedHash is null || !string.Equals(storedHash, currentHash, StringComparison.Ordinal);
+    }
+
+    private async Task StoreDriftSnapshot(string scriptName, string sql)
+    {
+        if (!Configuration.RepairDrift)
+        {
+            return;
+        }
+
+        var definitions = await Database.TryGetObjectDefinitions(sql);
+        if (definitions is null)
+        {
+            return;
+        }
+
+        await Database.UpsertDriftHash(scriptName, _hashGenerator.Hash(definitions));
+    }
+
     private static string FileName(string path) => new FileInfo(path).Name;
 
     private async Task<bool> ThisScriptIsAlreadyRun(string scriptName, TransactionHandling transactionHandling) => await Database.HasRun(scriptName, transactionHandling);
@@ -320,6 +365,10 @@ internal record DbMigrator : IDbMigrator
         }
 
         await RecordScriptInScriptsRunTable(scriptName, sql, migrationType, versionId, transactionHandling);
+        if (migrationType == MigrationType.AnyTime)
+        {
+            await StoreDriftSnapshot(scriptName, sql);
+        }
     }
 
     private async Task RunTheActualSqlWithoutLogging(

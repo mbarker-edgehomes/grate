@@ -33,7 +33,9 @@ Different kinds of SQL changes need different execution policies:
   `up`, run once per database. Changing an applied script fails the migration
   by default.
 - [Anytime scripts](ScriptTypes/AnytimeScripts.md), such as views and stored
-  procedures, run when new or changed. Write them so they can run again.
+  procedures, run when new or changed. `--repairdrift` also reapplies an unchanged
+  script when one of those objects has changed in the database. Write them so
+  they can run again.
 - [Everytime scripts](ScriptTypes/EverytimeScripts.md), such as permissions and
   migration hooks, run on every migration.
 

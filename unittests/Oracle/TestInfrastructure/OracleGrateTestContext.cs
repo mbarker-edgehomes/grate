@@ -41,6 +41,9 @@ public record OracleGrateTestContext(
     public override SqlStatements Sql => new()
     {
         SelectVersion = "SELECT * FROM v$version WHERE banner LIKE 'Oracle%'",
+        RepeatableDriftView = "CREATE OR REPLACE VIEW grate_drift AS SELECT 'original' AS col FROM DUAL",
+        DriftedView = "CREATE OR REPLACE VIEW grate_drift AS SELECT 'drifted' AS col FROM DUAL",
+        ReadDriftView = "SELECT col FROM grate_drift",
         SleepTwoSeconds = "BEGIN sys.dbms_session.sleep(2); END;"
     };
 

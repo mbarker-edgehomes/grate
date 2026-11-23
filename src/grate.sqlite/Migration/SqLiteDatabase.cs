@@ -83,6 +83,26 @@ WHERE name='{columnName}'";
         throw new System.NotImplementedException("Restoring a database from file is not currently supported for  SqlLite.");
     }
 
+    protected override Task<string?> ReadObjectDefinition(SqlObjectReference reference)
+    {
+        var name = reference.ResolvedName(SqlIdentifierCasing.Preserve);
+        var type = reference.Kind switch
+        {
+            SqlObjectKind.View => "view",
+            SqlObjectKind.Trigger => "trigger",
+            _ => null
+        };
+
+        if (type is null)
+        {
+            return Task.FromResult<string?>(null);
+        }
+
+        return ReadText(
+            "SELECT sql FROM sqlite_master WHERE name = @name AND type = @type",
+            new { name, type });
+    }
+
     public override void ThrowScriptFailed(MigrationsFolder folder, string file, string? scriptText, Exception exception)
     {
         throw new SqliteScriptFailed(folder, file, scriptText, exception);

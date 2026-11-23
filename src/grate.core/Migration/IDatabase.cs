@@ -41,6 +41,23 @@ public interface IDatabase : IAsyncDisposable, ICloneable
     void Rollback();
     Task RunSql(string sql, ConnectionType connectionType, TransactionHandling transactionHandling);
     Task<string?> GetCurrentHash(string scriptName);
+
+    /// <summary>
+    /// Returns the catalog text of views, procedures, functions, and triggers named by <paramref name="sql"/>.
+    /// Null means the script does not name any of those objects.
+    /// </summary>
+    Task<string?> TryGetObjectDefinitions(string sql) => Task.FromResult<string?>(null);
+
+    /// <summary>
+    /// Returns the definition fingerprint stored for <paramref name="scriptName"/>, or null when none is stored.
+    /// </summary>
+    Task<string?> GetDriftHash(string scriptName) => Task.FromResult<string?>(null);
+
+    /// <summary>
+    /// Stores the definition fingerprint captured after <paramref name="scriptName"/> was applied.
+    /// </summary>
+    Task UpsertDriftHash(string scriptName, string definitionHash) => Task.CompletedTask;
+
     Task<bool> HasRun(string scriptName, TransactionHandling transactionHandling);
     Task InsertScriptRun(string scriptName, string? sql, string hash, bool runOnce, long versionId,
         TransactionHandling transactionHandling);

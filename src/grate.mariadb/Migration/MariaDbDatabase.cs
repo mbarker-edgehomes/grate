@@ -72,6 +72,46 @@ FROM information_schema.processlist WHERE DB = '{DatabaseName}'";
         Debug.Assert(!databaseExists, "Database still exists after it is dropped");
     }
 
+    protected override Task<string?> ReadObjectDefinition(SqlObjectReference reference)
+    {
+        var name = reference.ResolvedName(SqlIdentifierCasing.Preserve);
+        var schema = reference.ResolvedSchema(SqlIdentifierCasing.Preserve);
+        var sql = reference.Kind switch
+        {
+            SqlObjectKind.View => """
+                SELECT VIEW_DEFINITION
+                FROM information_schema.VIEWS
+                WHERE TABLE_NAME = @name
+                  AND TABLE_SCHEMA = COALESCE(@schema, DATABASE())
+                """,
+            SqlObjectKind.Procedure => RoutineDefinitionSql("PROCEDURE"),
+            SqlObjectKind.Function => RoutineDefinitionSql("FUNCTION"),
+            SqlObjectKind.Trigger => """
+                SELECT ACTION_STATEMENT
+                FROM information_schema.TRIGGERS
+                WHERE TRIGGER_NAME = @name
+                  AND TRIGGER_SCHEMA = COALESCE(@schema, DATABASE())
+                ORDER BY EVENT_OBJECT_TABLE
+                """,
+            _ => null
+        };
+
+        if (sql is null)
+        {
+            return Task.FromResult<string?>(null);
+        }
+
+        return ReadText(sql, new { name, schema });
+    }
+
+    private static string RoutineDefinitionSql(string routineType) => $"""
+        SELECT ROUTINE_DEFINITION
+        FROM information_schema.ROUTINES
+        WHERE ROUTINE_NAME = @name
+          AND ROUTINE_SCHEMA = COALESCE(@schema, DATABASE())
+          AND ROUTINE_TYPE = '{routineType}'
+        """;
+
     public override void ThrowScriptFailed(MigrationsFolder folder, string file, string? scriptText, Exception exception)
     {
         throw new MariaDbScriptFailed(folder, file, scriptText, exception);

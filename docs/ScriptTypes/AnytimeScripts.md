@@ -7,6 +7,8 @@ parent: Script types
 
 By default, grate runs anytime scripts when they are new or have changed.
 
+Pass `--repairdrift` to also reapply an unchanged anytime script when a view, procedure, function, or trigger it defines no longer matches the definition captured after the last successful run. grate stores that fingerprint in `ObjectDrift`. A database that already applied those scripts without this option reapplies each recognized object once on the next `--repairdrift` run, then stores the fingerprint. Indexes, permissions, and other SQL that does not create or alter one of those objects are left to the normal hash check. One-time scripts are not replayed. Oracle view text is compared through `ALL_VIEWS.TEXT_VC`, which holds the first 4000 bytes.
+
 ## Folders
 The following migration folders use the `AnyTime` type by default.
 

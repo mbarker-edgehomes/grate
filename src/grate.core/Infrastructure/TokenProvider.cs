@@ -57,6 +57,7 @@ internal class TokenProvider
             ["OutputPath"] = _config.OutputPath.FullName, //TODO: Does RH use name or full path?
             ["PermissionsFolderName"] = GetFolder(KnownFolderKeys.Permissions).ToToken(),
             //["RecoveryMode"] = RecoveryMode.to_string(),
+            ["RepairDrift"] = _config.RepairDrift.ToString(),
             ["RepositoryPath"] = _config.RepositoryPath,
             ["Restore"] = _config.Restore,
             //["RestoreTimeout"] = RestoreTimeout.to_string(),

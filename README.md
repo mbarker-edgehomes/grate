@@ -31,7 +31,7 @@ one-time migration.
 | Script type | Default folders include | When it runs |
 | --- | --- | --- |
 | [One-time](docs/ScriptTypes/OneTimeScripts.md) | `up` | Once per database. Changing an applied script fails the migration by default. |
-| [Anytime](docs/ScriptTypes/AnytimeScripts.md) | `functions`, `views`, `sprocs`, `indexes` | When the script is new or has changed. Write these scripts so they can run again. |
+| [Anytime](docs/ScriptTypes/AnytimeScripts.md) | `functions`, `views`, `sprocs`, `indexes` | When the script is new or has changed. `--repairdrift` also reapplies an unchanged script when a view, procedure, function, or trigger it defines has changed in the database. Write these scripts so they can run again. |
 | [Everytime](docs/ScriptTypes/EverytimeScripts.md) | `beforeMigration`, `permissions`, `afterMigration` | On every migration, whether the script has changed or not. |
 
 Folders run in a defined order, with scripts sorted alphabetically within them.

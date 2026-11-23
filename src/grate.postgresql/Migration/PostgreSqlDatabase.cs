@@ -34,6 +34,53 @@ public record PostgreSqlDatabase : AnsiSqlDatabase
         => ReflectionNpgsqlQueryParser.Split(sql);
 
 
+    protected override Task<string?> ReadObjectDefinition(SqlObjectReference reference)
+    {
+        var name = reference.ResolvedName(SqlIdentifierCasing.Lower);
+        var schema = reference.ResolvedSchema(SqlIdentifierCasing.Lower);
+        var sql = reference.Kind switch
+        {
+            SqlObjectKind.View => """
+                SELECT pg_get_viewdef(c.oid, true)
+                FROM pg_class AS c
+                INNER JOIN pg_namespace AS n ON n.oid = c.relnamespace
+                WHERE c.relkind = 'v'
+                  AND c.relname = @name
+                  AND n.nspname = COALESCE(@schema, current_schema())
+                """,
+            SqlObjectKind.Procedure => FunctionDefinitionSql("p"),
+            SqlObjectKind.Function => FunctionDefinitionSql("f"),
+            SqlObjectKind.Trigger => """
+                SELECT pg_get_triggerdef(t.oid, true)
+                FROM pg_trigger AS t
+                INNER JOIN pg_class AS c ON c.oid = t.tgrelid
+                INNER JOIN pg_namespace AS n ON n.oid = c.relnamespace
+                WHERE NOT t.tgisinternal
+                  AND t.tgname = @name
+                  AND n.nspname = COALESCE(@schema, current_schema())
+                ORDER BY c.relname, t.oid
+                """,
+            _ => null
+        };
+
+        if (sql is null)
+        {
+            return Task.FromResult<string?>(null);
+        }
+
+        return ReadText(sql, new { name, schema });
+    }
+
+    private static string FunctionDefinitionSql(string prokind) => $"""
+        SELECT pg_get_functiondef(p.oid)
+        FROM pg_proc AS p
+        INNER JOIN pg_namespace AS n ON n.oid = p.pronamespace
+        WHERE p.proname = @name
+          AND n.nspname = COALESCE(@schema, current_schema())
+          AND p.prokind = '{prokind}'
+        ORDER BY pg_get_function_identity_arguments(p.oid)
+        """;
+
     public override void ThrowScriptFailed(MigrationsFolder folder, string file, string? scriptText, Exception exception)
     {
         throw new PostgreSqlScriptFailed(folder, file, scriptText, exception);

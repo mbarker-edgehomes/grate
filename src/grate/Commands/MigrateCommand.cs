@@ -42,6 +42,7 @@ internal sealed class MigrateCommand : RootCommand
         Options.Add(DoNotStoreScriptText);
         Options.Add(Baseline);
         Options.Add(RunAllAnyTimeScripts);
+        Options.Add(RepairDrift);
         Options.Add(DryRun);
         Options.Add(Restore);
         Options.Add(RestoreMoves);
@@ -123,6 +124,7 @@ internal sealed class MigrateCommand : RootCommand
             DoNotStoreScriptsRunText = parseResult.GetValue(DoNotStoreScriptText),
             Baseline = parseResult.GetValue(Baseline),
             RunAllAnyTimeScripts = parseResult.GetValue(RunAllAnyTimeScripts),
+            RepairDrift = parseResult.GetValue(RepairDrift),
             DryRun = parseResult.GetValue(DryRun),
             Restore = parseResult.GetValue(Restore),
             RestoreMoves = parseResult.GetValue(RestoreMoves) ?? [],
@@ -351,6 +353,12 @@ the last one will expect the folders to be named 'folder1', 'folder2', and 'fold
         new("--runallanytimescripts", "--forceanytimescripts")
         {
             Description = "RunAllAnyTimeScripts - This instructs grate to run any time scripts every time it is run even if they haven't changed. Defaults to false."
+        };
+
+    private readonly Option<bool> RepairDrift =
+        new("--repairdrift")
+        {
+            Description = "RepairDrift - Reapplies an unchanged anytime script when a view, procedure, function, or trigger it defines has changed in the database. Defaults to false."
         };
 
 

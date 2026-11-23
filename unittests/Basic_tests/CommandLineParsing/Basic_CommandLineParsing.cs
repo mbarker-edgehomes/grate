@@ -287,6 +287,15 @@ public class Basic_CommandLineParsing
 
     [Theory]
     [InlineData("", false)]
+    [InlineData("--repairdrift", true)]
+    public async Task RepairDrift(string args, bool expected)
+    {
+        var cfg = await ParseGrateConfiguration(args);
+        Assert.Equal(expected, cfg?.RepairDrift);
+    }
+
+    [Theory]
+    [InlineData("", false)]
     [InlineData("--runallanytimescripts", true)]
     [InlineData("--forceanytimescripts", true)]
     public async Task RunAllAnyTimeScripts(string args, bool expected)

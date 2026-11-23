@@ -13,7 +13,10 @@ grate creates two sets of migration tables in the target database. `ScriptsRun`,
 create and update the tables used to record migration history.
 
 Seeing all six tables is expected. The `Grate*` tables do not contain a second copy
-of your application's migration history.
+of your application's migration history. `--repairdrift` also uses `ObjectDrift`
+in the same schema to remember the view, procedure, function, and trigger text
+captured after an anytime script ran. That table stays empty until drift repair
+is enabled.
 
 ## What each table records
 
@@ -70,9 +73,9 @@ schema for objects created by your SQL scripts.
 
 | Database provider | Default naming examples |
 | --- | --- |
-| SQL Server | `grate.ScriptsRun`, `grate.GrateScriptsRun` |
-| PostgreSQL | `"grate"."ScriptsRun"`, `"grate"."GrateScriptsRun"` |
-| SQLite, MariaDB/MySQL, Oracle | `grate_ScriptsRun`, `grate_GrateScriptsRun` (the schema setting is used as a table-name prefix) |
+| SQL Server | `grate.ScriptsRun`, `grate.GrateScriptsRun`, `grate.ObjectDrift` |
+| PostgreSQL | `"grate"."ScriptsRun"`, `"grate"."GrateScriptsRun"`, `"grate"."ObjectDrift"` |
+| SQLite, MariaDB/MySQL, Oracle | `grate_ScriptsRun`, `grate_GrateScriptsRun`, `grate_ObjectDrift` (the schema setting is used as a table-name prefix) |
 
 To keep history in the `grate` schema while your scripts manage other application
 schemas, keep `--schema=grate` and qualify your application objects in the scripts.

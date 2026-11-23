@@ -27,6 +27,9 @@ public record PostgreSqlGrateTestContext(
     public override SqlStatements Sql => new()
     {
         SelectVersion = "SELECT version()",
+        RepeatableDriftView = "CREATE OR REPLACE VIEW grate_drift AS SELECT 'original' AS col",
+        DriftedView = "CREATE OR REPLACE VIEW grate_drift AS SELECT 'drifted' AS col",
+        ReadDriftView = "SELECT col FROM grate_drift",
         SleepTwoSeconds = "SELECT pg_sleep(2);",
         CreateUser = (_, user, password) => $"CREATE USER {user} WITH PASSWORD '{password}';",
         GrantAccess = (db, user) =>

@@ -18,7 +18,7 @@ Read the project's actual folder mapping before choosing a location. Folder name
 
 The default `up` folder is Once; `functions`, `views`, `sprocs`, `triggers`, and `indexes` are AnyTime. `beforeMigration`, `permissions`, and `afterMigration` are EveryTime. The filename marker `EVERYTIME.` or `.EVERYTIME.` can also force repeat execution, even inside `up`; do not accidentally use it for one-time changes. For repeatable object definitions, prefer the provider's replace/alter pattern that preserves required permissions and dependencies over an unconditional drop/create.
 
-By default, grate skips a previously applied AnyTime script when its SQL is unchanged after token expansion, even if the database object has drifted. Check the runner's settings for overrides that force execution.
+By default, grate skips a previously applied AnyTime script when its SQL is unchanged after token expansion, even if the database object has drifted. `--repairdrift` reapplies an unchanged anytime script when a view, procedure, function, or trigger it defines no longer matches the definition captured after the last successful run. `--runallanytimescripts` reruns every anytime script instead. Indexes and one-time scripts are not repaired by `--repairdrift`.
 
 `runAfterCreateDatabase` and `runFirstAfterUp` are AnyTime by default. Grate processes `runAfterCreateDatabase` only on the run that creates the database. A dry run that previews database creation also includes this folder. Unused default folders need not exist on disk.
 

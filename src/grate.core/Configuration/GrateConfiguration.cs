@@ -159,6 +159,12 @@ public record GrateConfiguration
     public bool RunAllAnyTimeScripts { get; init; }
 
     /// <summary>
+    /// Reapplies an unchanged anytime script when a view, procedure, function, or trigger it defines
+    /// no longer matches the definition captured after the last successful run.
+    /// </summary>
+    public bool RepairDrift { get; init; }
+
+    /// <summary>
     /// If specified, location of the backup file to use when restoring
     /// </summary>
     public string? Restore { get; init; }

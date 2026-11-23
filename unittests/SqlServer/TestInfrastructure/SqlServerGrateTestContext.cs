@@ -40,6 +40,9 @@ public record SqlServerGrateTestContext : GrateTestContext
     public override SqlStatements Sql => new()
     {
         SelectVersion = "SELECT @@VERSION",
+        RepeatableDriftView = "CREATE OR ALTER VIEW grate_drift AS SELECT 'original' AS col",
+        DriftedView = "CREATE OR ALTER VIEW grate_drift AS SELECT 'drifted' AS col",
+        ReadDriftView = "SELECT col FROM grate_drift",
         // WAITFOR can return early under thread starvation. Recheck the deadline
         // so the timeout test cannot mistake an early return for a completed delay.
         SleepTwoSeconds =

@@ -198,6 +198,43 @@ RETURNING id into :id
         (dictionary.TryGetValue(key.ToUpperInvariant(), out string? value2) ? value2 : null)
     ;
 
+    protected override Task<string?> ReadObjectDefinition(SqlObjectReference reference)
+    {
+        var name = reference.ResolvedName(SqlIdentifierCasing.Upper);
+        var schema = reference.ResolvedSchema(SqlIdentifierCasing.Upper);
+        if (reference.Kind == SqlObjectKind.View)
+        {
+            return ReadText("""
+                SELECT text_vc
+                FROM all_views
+                WHERE view_name = @name
+                  AND owner = NVL(@schema, SYS_CONTEXT('USERENV', 'CURRENT_SCHEMA'))
+                """, new { name, schema });
+        }
+
+        var objectType = reference.Kind switch
+        {
+            SqlObjectKind.Procedure => "PROCEDURE",
+            SqlObjectKind.Function => "FUNCTION",
+            SqlObjectKind.Trigger => "TRIGGER",
+            _ => null
+        };
+
+        if (objectType is null)
+        {
+            return Task.FromResult<string?>(null);
+        }
+
+        return ReadText("""
+            SELECT text
+            FROM all_source
+            WHERE name = @name
+              AND type = @objectType
+              AND owner = NVL(@schema, SYS_CONTEXT('USERENV', 'CURRENT_SCHEMA'))
+            ORDER BY line
+            """, new { name, objectType, schema });
+    }
+
     public override void ThrowScriptFailed(MigrationsFolder folder, string file, string? scriptText, Exception exception)
     {
         throw new OracleScriptFailed(folder, file, scriptText, exception);

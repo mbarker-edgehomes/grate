@@ -201,6 +201,15 @@ public sealed partial class GrateConfigurationBuilder
     }
 
     /// <summary>
+    /// Reapply unchanged anytime scripts when their views, procedures, functions, or triggers have drifted.
+    /// </summary>
+    public GrateConfigurationBuilder RepairDrift()
+    {
+        _grateConfiguration = _grateConfiguration with { RepairDrift = true };
+        return this;
+    }
+
+    /// <summary>
     /// Drop the database before running the migration.
     /// </summary>
     /// <returns></returns>

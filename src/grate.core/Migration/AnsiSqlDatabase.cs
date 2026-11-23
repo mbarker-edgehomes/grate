@@ -83,6 +83,9 @@ public abstract record AnsiSqlDatabase : IDatabase
     public string ScriptsRunTable => _syntax.TableWithSchema(SchemaName, ScriptsRunTableName);
     public string ScriptsRunErrorsTable => _syntax.TableWithSchema(SchemaName, ScriptsRunErrorsTableName);
     public string VersionTable => _syntax.TableWithSchema(SchemaName, VersionTableName);
+    private string ObjectDriftTable => _syntax.TableWithSchema(SchemaName, ObjectDriftTableName);
+
+    private const string ObjectDriftTableName = "ObjectDrift";
 
     private string ScriptsRunTableName { get; set; } = "";
     private string ScriptsRunErrorsTableName { get; set; } = "";
@@ -568,6 +571,67 @@ WHERE script_name = @scriptName");
 
         var hash = await ExecuteScalarAsync<string?>(ActiveConnection, hashSql, new { scriptName });
         return hash;
+    }
+
+    public async Task<string?> TryGetObjectDefinitions(string sql)
+    {
+        var references = SqlObjectReferenceParser.Parse(sql);
+        if (references.Count == 0)
+        {
+            return null;
+        }
+
+        var definitions = new string[references.Count];
+        for (var index = 0; index < references.Count; index++)
+        {
+            definitions[index] = await ReadObjectDefinition(references[index]) ?? "";
+        }
+
+        return string.Join("\n", definitions);
+    }
+
+    public async Task<string?> GetDriftHash(string scriptName)
+    {
+        if (await ExistingTable(SchemaName, ObjectDriftTableName) is null)
+        {
+            return null;
+        }
+
+        var sql = Parameterize($"SELECT definition_hash FROM {ObjectDriftTable} WHERE script_name = @scriptName");
+        return await ExecuteScalarAsync<string?>(ActiveConnection, sql, new { scriptName });
+    }
+
+    public async Task UpsertDriftHash(string scriptName, string definitionHash)
+    {
+        var deleteSql = Parameterize($"DELETE FROM {ObjectDriftTable} WHERE script_name = @scriptName");
+        var insertSql = Parameterize($@"
+INSERT INTO {ObjectDriftTable}
+(script_name, definition_hash)
+VALUES (@scriptName, @definitionHash)");
+
+        await ExecuteAsync(ActiveConnection, deleteSql, new { scriptName });
+        await ExecuteAsync(ActiveConnection, insertSql, new { scriptName, definitionHash });
+    }
+
+    /// <summary>
+    /// Reads the current catalog text for one object. Null means the object is absent.
+    /// </summary>
+    protected virtual Task<string?> ReadObjectDefinition(SqlObjectReference reference) =>
+        throw new NotSupportedException($"Object drift repair is not supported for {DatabaseType}.");
+
+    protected async Task<string?> ReadText(string sql, object parameters)
+    {
+        var rows = await ActiveConnection.QueryAsync<string>(Parameterize(sql), parameters);
+        var parts = new List<string>();
+        foreach (var row in rows)
+        {
+            if (!string.IsNullOrEmpty(row))
+            {
+                parts.Add(row);
+            }
+        }
+
+        return parts.Count == 0 ? null : string.Concat(parts);
     }
 
     public async Task<bool> HasRun(string scriptName, TransactionHandling transactionHandling)

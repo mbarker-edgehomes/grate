@@ -214,6 +214,31 @@ SELECT 1 FROM  {ScriptsRunTable} WITH (NOLOCK)
 WHERE script_name = @scriptName";
 
 
+    protected override Task<string?> ReadObjectDefinition(SqlObjectReference reference)
+    {
+        var name = reference.ResolvedName(SqlIdentifierCasing.Preserve);
+        var schema = reference.ResolvedSchema(SqlIdentifierCasing.Preserve);
+        var typePredicate = reference.Kind switch
+        {
+            SqlObjectKind.View => "o.type = 'V'",
+            SqlObjectKind.Procedure => "o.type = 'P'",
+            SqlObjectKind.Function => "o.type IN ('FN', 'IF', 'TF', 'FS', 'FT')",
+            SqlObjectKind.Trigger => "o.type = 'TR'",
+            _ => "1 = 0"
+        };
+
+        var sql = $@"
+SELECT m.definition
+FROM sys.sql_modules AS m
+INNER JOIN sys.objects AS o ON o.object_id = m.object_id
+INNER JOIN sys.schemas AS s ON s.schema_id = o.schema_id
+WHERE o.name = @name
+  AND s.name = COALESCE(@schema, SCHEMA_NAME())
+  AND {typePredicate}";
+
+        return ReadText(sql, new { name, schema });
+    }
+
     public override void ThrowScriptFailed(MigrationsFolder folder, string file, string? scriptText, Exception exception)
     {
         throw new SqlServerScriptFailed(folder, file, scriptText, exception);
