@@ -63,11 +63,18 @@ internal static class SqlObjectReferenceParser
         return true;
     }
 
+    // Oracle (editionable, force), PostgreSQL (recursive, constraint trigger) and MariaDB (aggregate) modifiers.
+    private static readonly HashSet<string> SingleWordModifiers = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "temp", "temporary", "force", "noforce", "editionable", "noneditionable", "editioning",
+        "recursive", "constraint", "aggregate"
+    };
+
     private static int SkipModifiers(IReadOnlyList<Token> tokens, int cursor)
     {
         while (cursor < tokens.Count)
         {
-            if (Is(tokens, cursor, "temp") || Is(tokens, cursor, "temporary"))
+            if (cursor < tokens.Count && !tokens[cursor].Quoted && SingleWordModifiers.Contains(tokens[cursor].Text))
             {
                 cursor++;
                 continue;

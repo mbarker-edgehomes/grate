@@ -96,6 +96,25 @@ In .NET, call `RestoreFrom(backupPath)` and
 `WithRestoreMoves(new RestoreFileMove(logicalName, destinationPath), ...)`
 on the `GrateConfigurationBuilder`.
 
+## Export a SQL Server schema
+
+`export-schema` writes the current SQL Server database as T-SQL batches separated by `GO`.
+It is part of the full grate tool and the SQL Server distribution.
+
+```sh
+grate export-schema --connectionstring "Server=localhost;Database=app;User Id=sa;Password=secret;Encrypt=false" --output schema.sql
+```
+
+Omit `--output` to write the script to standard output. Repeat `--schema` to export only those schemas:
+
+```sh
+grate export-schema --connectionstring "..." --schema sales --schema billing --output sales.sql
+```
+
+The script includes user schemas, sequences, alias types, table types, tables, primary keys, unique and check constraints, indexes, foreign keys, views, functions, procedures, triggers and synonyms. It does not include table data, security, filegroups, partitions, columnstore indexes, memory-optimized tables, graph tables, ledger tables, filetables, external tables or encrypted modules. A script limited with `--schema` can still name objects outside that schema, so it may not replay on its own.
+
+From the `grate.sqlserver` library, call `SqlServerSchemaExporter.ExportAsync`.
+
 ## Capture console logs
 
 Use shell redirection to save stdout and stderr in the same file. The shell

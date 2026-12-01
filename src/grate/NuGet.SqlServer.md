@@ -8,6 +8,7 @@ grate --connectionstring "<SQL Server connection string>" --files ./sql --silent
 ```
 
 SQL Server is the default database. Explicit `--databasetype sqlserver` is also supported.
+Script an existing database with `grate export-schema --connectionstring "<SQL Server connection string>" --output schema.sql`.
 Use the `grate` tool for a distribution containing all supported database providers.
 Use the `grate.sqlserver` library to run migrations from .NET code.
 

@@ -141,11 +141,6 @@ internal record DbMigrator : IDbMigrator
 
             if (AnyTimeScriptForcedToRun(type, Configuration) || textChanged || drifted)
             {
-                if (drifted)
-                {
-                    Logger.LogWarning("Drift detected for '{ScriptName}'. Reapplying the script to correct database objects.", scriptName);
-                }
-
                 var changeHandling = DetermineChangeHandling(Configuration);
 
                 switch (type)
@@ -274,9 +269,20 @@ internal record DbMigrator : IDbMigrator
             return false;
         }
 
-        var currentHash = _hashGenerator.Hash(definitions);
         var storedHash = await Database.GetDriftHash(scriptName);
-        return storedHash is null || !string.Equals(storedHash, currentHash, StringComparison.Ordinal);
+        if (storedHash is null)
+        {
+            Logger.LogInformation("No drift snapshot for '{ScriptName}'. Reapplying the script once to capture one.", scriptName);
+            return true;
+        }
+
+        if (string.Equals(storedHash, _hashGenerator.Hash(definitions), StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        Logger.LogWarning("Drift detected for '{ScriptName}'. Reapplying the script to correct database objects.", scriptName);
+        return true;
     }
 
     private async Task StoreDriftSnapshot(string scriptName, string sql)

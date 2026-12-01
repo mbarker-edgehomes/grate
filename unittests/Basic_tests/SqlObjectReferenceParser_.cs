@@ -61,6 +61,19 @@ public class SqlObjectReferenceParser_
         Assert.Null(reference.Schema);
     }
 
+    [Theory]
+    [InlineData("CREATE OR REPLACE EDITIONABLE PROCEDURE app.usp_one AS BEGIN NULL; END;", SqlObjectKind.Procedure)]
+    [InlineData("CREATE OR REPLACE FORCE NONEDITIONABLE VIEW app.usp_one AS SELECT 1 FROM DUAL", SqlObjectKind.View)]
+    [InlineData("CREATE RECURSIVE VIEW app.usp_one (n) AS SELECT 1", SqlObjectKind.View)]
+    [InlineData("CREATE CONSTRAINT TRIGGER usp_one AFTER INSERT ON app.t FOR EACH ROW EXECUTE FUNCTION f()", SqlObjectKind.Trigger)]
+    [InlineData("CREATE AGGREGATE FUNCTION app.usp_one(x INT) RETURNS INT BEGIN RETURN 1; END", SqlObjectKind.Function)]
+    public void Skips_provider_modifiers_before_the_object_kind(string sql, SqlObjectKind kind)
+    {
+        var reference = Assert.Single(SqlObjectReferenceParser.Parse(sql));
+        Assert.Equal(kind, reference.Kind);
+        Assert.Equal("usp_one", reference.Name);
+    }
+
     [Fact]
     public void Ignores_comments_strings_and_unrelated_statements()
     {

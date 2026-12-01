@@ -51,6 +51,9 @@ internal sealed class MigrateCommand : RootCommand
         Options.Add(Verbosity);
         Options.Add(LogFormat);
         Subcommands.Add(new SkillsCommand());
+#if ALL_DATABASES || SQLSERVER_ONLY
+        Subcommands.Add(new ExportSchemaCommand());
+#endif
 
         // Obsolete options - kept so that grate keeps reporting helpful messages, but not bound.
         Options.Add(Database);

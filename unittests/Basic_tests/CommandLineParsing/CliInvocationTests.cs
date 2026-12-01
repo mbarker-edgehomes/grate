@@ -12,6 +12,9 @@ public sealed class CliInvocationTests
     [InlineData(new[] { "--databasetype", "999", "--help" }, "--connectionstring")]
     [InlineData(new[] { "skills", "--help" }, "install")]
     [InlineData(new[] { "skills", "install", "--help" }, "--local")]
+    [InlineData(new[] { "export-schema", "--help" }, "--connectionstring")]
+    [InlineData(new[] { "export-schema", "--help" }, "--output")]
+    [InlineData(new[] { "export-schema", "--help" }, "--schema")]
     public async Task Help_succeeds_without_migration_configuration(string[] arguments, string expectedOption)
     {
         var result = await Invoke(arguments);
@@ -34,6 +37,7 @@ public sealed class CliInvocationTests
     [InlineData(new[] { "--connectionstring", "unused", "--restore", "copy.bak", "--restore-move", "=new.mdf" }, "needs a logical name and a destination path")]
     [InlineData(new[] { "--connectionstring", "unused", "--restore", "copy.bak", "--restore-move", "Data=first.mdf", "--restore-move", "Data=second.mdf" }, "mapped more than once")]
     [InlineData(new[] { "--connectionstring", "unused", "--restore", "copy.bak", "--restore-move", "Data=same", "--restore-move", "Log=same" }, "used more than once")]
+    [InlineData(new[] { "export-schema" }, "--connectionstring")]
     public async Task Invalid_arguments_report_parse_errors_without_starting_a_migration(string[] arguments, string expectedDiagnostic)
     {
         var result = await Invoke(arguments);
@@ -51,6 +55,20 @@ public sealed class CliInvocationTests
 
         Assert.Equal(1, result.ExitCode);
         Assert.Contains("An error occurred:", result.Error);
+        Assert.DoesNotContain("Unhandled exception", result.Error);
+    }
+
+    [Fact]
+    public async Task Export_schema_reports_a_connection_failure_without_starting_a_migration()
+    {
+        var result = await Invoke(
+            "export-schema",
+            "--connectionstring",
+            "Server=127.0.0.1,1;User Id=sa;Password=bad;Connect Timeout=1;Connect Retry Count=0;Encrypt=false");
+
+        Assert.Equal(1, result.ExitCode);
+        Assert.Contains("Schema export failed:", result.Error);
+        Assert.DoesNotContain("An error occurred:", result.Error);
         Assert.DoesNotContain("Unhandled exception", result.Error);
     }
 

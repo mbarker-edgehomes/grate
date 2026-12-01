@@ -67,7 +67,7 @@ different grate versions.
 
 ## Where the tables live
 
-All six tables use the same `--schema` setting, which defaults to `grate`.
+All of these tables, including `ObjectDrift`, use the same `--schema` setting, which defaults to `grate`.
 This setting controls the location of migration history; it does not select the
 schema for objects created by your SQL scripts.
 

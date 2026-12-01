@@ -63,6 +63,7 @@ grate is short for migrate. And it's also pronounced the same way as _great_, so
 * [Getting grate](GettingGrate.md)
 * [Migrating from RoundhousE](MigratingFromRoundhousE.md)
 * [Configuration Options](ConfigurationOptions/index.md)
+* [Export a SQL Server schema](ConfigurationOptions/index.md#export-a-sql-server-schema)
 * [Migration tables](MigrationTables.md)
 * [Environment scripts](EnvironmentScripts.md)
 * [Token replacement](TokenReplacement.md)
