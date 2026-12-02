@@ -24,6 +24,21 @@ public record SqlServerDatabase : AnsiSqlDatabase
 
     public override bool SupportsDdlTransactions => true;
     public override bool SupportsSchemas => true;
+
+    public override async Task<IReadOnlyList<string>> ListUserSchemas()
+    {
+        return await QueryStrings(
+            """
+            SELECT s.name
+            FROM sys.schemas AS s
+            WHERE s.name NOT IN (
+                N'guest', N'INFORMATION_SCHEMA', N'sys',
+                N'db_owner', N'db_accessadmin', N'db_securityadmin', N'db_ddladmin',
+                N'db_backupoperator', N'db_datareader', N'db_datawriter',
+                N'db_denydatareader', N'db_denydatawriter')
+            ORDER BY s.name
+            """);
+    }
     protected override DbConnection GetSqlConnection(string? connectionString)
     {
         // If pooling is not explicitly mentioned in the connection string, turn it off, as enabling it

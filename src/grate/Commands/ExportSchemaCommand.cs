@@ -24,18 +24,37 @@ internal sealed class ExportSchemaCommand : Command
             Description = "User schema to include. Repeat to include more than one. Omit to export every user schema.",
             Arity = ArgumentArity.ZeroOrMore
         };
+        var accessToken = new Option<string?>("--accesstoken")
+        {
+            Description = "Access token to be used for logging in to SQL Server / Azure SQL Database."
+        };
+        var managedSchema = new Option<string[]>("--managedschema")
+        {
+            Description = "Schema to include. Repeat for each schema. Combined with --schema. Omit both to export every user schema.",
+            Arity = ArgumentArity.ZeroOrMore
+        };
 
         Options.Add(connectionString);
         Options.Add(output);
         Options.Add(schema);
+        Options.Add(managedSchema);
+        Options.Add(accessToken);
 
         SetAction(async (result, cancellationToken) =>
         {
-            var selected = result.GetValue(schema)?
+            var selected = (result.GetValue(schema) ?? [])
+                .Concat(result.GetValue(managedSchema) ?? [])
                 .Where(name => !string.IsNullOrWhiteSpace(name))
+                .Select(name => name.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToArray();
-            var options = selected is { Length: > 0 }
-                ? new SqlServerSchemaExportOptions { Schemas = selected }
+            var token = result.GetValue(accessToken);
+            var options = selected.Length > 0 || !string.IsNullOrWhiteSpace(token)
+                ? new SqlServerSchemaExportOptions
+                {
+                    Schemas = selected.Length > 0 ? selected : null,
+                    AccessToken = string.IsNullOrWhiteSpace(token) ? null : token
+                }
                 : null;
             var destination = result.GetValue(output);
 

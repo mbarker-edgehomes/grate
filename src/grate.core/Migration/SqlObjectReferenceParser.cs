@@ -70,7 +70,7 @@ internal static class SqlObjectReferenceParser
         "recursive", "constraint", "aggregate"
     };
 
-    private static int SkipModifiers(IReadOnlyList<Token> tokens, int cursor)
+    internal static int SkipModifiers(IReadOnlyList<Token> tokens, int cursor)
     {
         while (cursor < tokens.Count)
         {
@@ -144,11 +144,16 @@ internal static class SqlObjectReferenceParser
         return cursor;
     }
 
-    private static int SkipIfNotExists(IReadOnlyList<Token> tokens, int cursor)
+    internal static int SkipIfNotExists(IReadOnlyList<Token> tokens, int cursor)
     {
         if (Is(tokens, cursor, "if") && Is(tokens, cursor + 1, "not") && Is(tokens, cursor + 2, "exists"))
         {
             return cursor + 3;
+        }
+
+        if (Is(tokens, cursor, "if") && Is(tokens, cursor + 1, "exists"))
+        {
+            return cursor + 2;
         }
 
         return cursor;
@@ -261,7 +266,7 @@ internal static class SqlObjectReferenceParser
         return results;
     }
 
-    private static List<Token> Tokenize(string sql)
+    internal static List<Token> Tokenize(string sql)
     {
         var tokens = new List<Token>();
         var index = 0;
@@ -283,6 +288,13 @@ internal static class SqlObjectReferenceParser
             if (current == '/' && index + 1 < sql.Length && sql[index + 1] == '*')
             {
                 index = SkipBlockComment(sql, index);
+                continue;
+            }
+
+            // MariaDB allows "# comment". A following name character is a temporary-table identifier, not a comment.
+            if (current == '#' && index + 1 < sql.Length && char.IsWhiteSpace(sql[index + 1]))
+            {
+                index = SkipLineComment(sql, index);
                 continue;
             }
 
@@ -457,7 +469,7 @@ internal static class SqlObjectReferenceParser
 
     private static bool IsWordPart(char value) => char.IsLetterOrDigit(value) || value is '_' or '@' or '#' or '$';
 
-    private readonly record struct Token(string Text, bool Quoted)
+    internal readonly record struct Token(string Text, bool Quoted)
     {
         public bool IsWord(string word) =>
             !Quoted && string.Equals(Text, word, StringComparison.OrdinalIgnoreCase);

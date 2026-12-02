@@ -122,6 +122,7 @@ internal record DbMigrator : IDbMigrator
 
         if (Configuration.Baseline)
         {
+            ManagedSchemaGuard.ThrowIfOutside(scriptName, sql, Configuration.ManagedSchemas);
             await RecordScriptInScriptsRunTable(scriptName, sql, type, versionId, transactionHandling);
             return (SqlRun: false, HistoryRecorded: !Configuration.DryRun);
         }
@@ -141,6 +142,7 @@ internal record DbMigrator : IDbMigrator
 
             if (AnyTimeScriptForcedToRun(type, Configuration) || textChanged || drifted)
             {
+                ManagedSchemaGuard.ThrowIfOutside(scriptName, sql, Configuration.ManagedSchemas);
                 var changeHandling = DetermineChangeHandling(Configuration);
 
                 switch (type)
@@ -177,6 +179,7 @@ internal record DbMigrator : IDbMigrator
         }
         else
         {
+            ManagedSchemaGuard.ThrowIfOutside(scriptName, sql, Configuration.ManagedSchemas);
             await LogAndRunSql();
             result = (SqlRun: true, HistoryRecorded: !Configuration.DryRun);
         }
@@ -200,6 +203,8 @@ internal record DbMigrator : IDbMigrator
         {
             sql = ReplaceTokensIn(sql);
         }
+
+        ManagedSchemaGuard.ThrowIfOutside(scriptName, sql, Configuration.ManagedSchemas);
 
         var operation = Configuration.DryRun ? "DryRun" : "Running";
         Logger.LogInformation("  {Operation} '{ScriptName}'.", operation, scriptName);

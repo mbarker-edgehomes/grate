@@ -20,6 +20,8 @@ The default `up` folder is Once; `functions`, `views`, `sprocs`, `triggers`, and
 
 By default, grate skips a previously applied AnyTime script when its SQL is unchanged after token expansion, even if the database object has drifted. `--repairdrift` reapplies an unchanged anytime script when a view, procedure, function, or trigger it defines no longer matches the definition captured after the last successful run. `--runallanytimescripts` reruns every anytime script instead. Indexes and one-time scripts are not repaired by `--repairdrift`.
 
+Repeat `--managedschema` to change only those schemas. Qualify every changed object with one of those schemas. Unqualified names are rejected. Reads from another schema are allowed. `--drop` and `--restore` are refused while the list is set. The check does not inspect dynamic SQL, comments, strings, or dollar-quoted bodies. Omit `--managedschema` to manage every schema.
+
 `runAfterCreateDatabase` and `runFirstAfterUp` are AnyTime by default. Grate processes `runAfterCreateDatabase` only on the run that creates the database. A dry run that previews database creation also includes this folder. Unused default folders need not exist on disk.
 
 Configured folder order takes precedence over names in different folders. Within a folder grate orders scripts alphabetically, including relative subdirectory paths by default. The `--ignoredirectorynames` option changes sorting and tracked identity to filenames alone. Current sorting ignores case and uses the current culture; avoid names differentiated only by case or locale-sensitive characters.

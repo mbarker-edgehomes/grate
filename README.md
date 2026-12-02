@@ -87,6 +87,7 @@ Use the CLI locally and in CI/CD, run it in a container, or embed the
 | Run migrations in containers or Kubernetes | [Docker](examples/docker/readme.md), [init containers](examples/k8s/initcontainer/README.md), and [multi-tenant deployments](examples/k8s/multitenancy/README.md) |
 | Prepare a database for automated tests | [Test integration example](examples/test-integration/sample-test-integration/readme.md) |
 | Work with a coding agent | [Bundled use-grate skill](docs/AgentSkill.md) |
+| Run the same commands from a local page | `grate ui`. See [configuration](docs/ConfigurationOptions/index.md#local-ui). |
 
 ## Coming from RoundhousE?
 

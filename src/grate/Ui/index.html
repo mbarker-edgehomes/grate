@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>grate</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f4f1ea;
+      --ink: #1c1915;
+      --muted: #5c564c;
+      --line: #d9d0c3;
+      --panel: #fffdf8;
+      --accent: #0f6e56;
+      --accent-ink: #ffffff;
+      --warn: #8a4b08;
+      --warn-bg: #fff4e5;
+      --bad: #8d1d1d;
+      font-family: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #171512;
+        --ink: #f3efe6;
+        --muted: #b7ad9e;
+        --line: #3a342c;
+        --panel: #221f1b;
+        --accent: #3cba8b;
+        --accent-ink: #102119;
+        --warn: #f0c48a;
+        --warn-bg: #3a2c1c;
+        --bad: #ffb4b4;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); }
+    main { max-width: 980px; margin: 0 auto; padding: 28px 20px 64px; }
+    h1 { font-size: 2.2rem; margin: 0 0 4px; letter-spacing: -0.03em; }
+    h2 { font-size: 1.15rem; margin: 0 0 12px; }
+    p { line-height: 1.45; }
+    .lede { color: var(--muted); margin-top: 0; max-width: 68ch; }
+    form { display: grid; gap: 16px; }
+    fieldset { border: 1px solid var(--line); background: var(--panel); border-radius: 12px; padding: 16px; }
+    label { display: grid; gap: 4px; font-size: 0.92rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px 16px; }
+    .checks label { display: flex; gap: 8px; align-items: flex-start; }
+    input, select, textarea, button { font: inherit; color: inherit; }
+    input[type="text"], input[type="number"], input[type="password"], select, textarea {
+      width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: transparent;
+    }
+    textarea { min-height: 72px; resize: vertical; }
+    button { border: 0; border-radius: 999px; padding: 8px 14px; background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+    button.secondary { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .note, .warn { font-size: 0.92rem; color: var(--muted); }
+    .warn { color: var(--warn); background: var(--warn-bg); padding: 10px 12px; border-radius: 8px; }
+    #schemas { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 8px 0; }
+    #log, #script { white-space: pre-wrap; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 0.82rem; background: #111; color: #f5f1e8; padding: 12px; border-radius: 8px; min-height: 80px; overflow: auto; }
+    .status { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>grate</h1>
+  <p class="lede">Local page for the grate commands. It listens on this machine only. Connection strings stay in this browser until you run a command.</p>
+  <form id="grate">
+    <fieldset>
+      <h2>Connection</h2>
+      <div class="grid">
+        <label>Database type
+          <select name="databaseType">
+            <option value="sqlserver">SQL Server</option>
+            <option value="postgresql">PostgreSQL</option>
+            <option value="mariadb">MariaDB / MySQL</option>
+            <option value="oracle">Oracle</option>
+            <option value="sqlite">SQLite</option>
+          </select>
+        </label>
+        <label>Connection string
+          <input name="connectionString" type="password" autocomplete="off" required>
+        </label>
+        <label>Admin connection string
+          <input name="adminConnectionString" type="password" autocomplete="off">
+        </label>
+        <label>Access token
+          <input name="accessToken" type="password" autocomplete="off">
+        </label>
+        <label>History schema <span class="note">--schemaname, default grate</span>
+          <input name="schemaName" type="text" value="grate">
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <h2>Scripts</h2>
+      <div class="grid">
+        <label>SQL files directory
+          <input name="sqlFilesDirectory" type="text" placeholder="folder that contains up, views, sprocs">
+        </label>
+        <label>Output path
+          <input name="outputPath" type="text">
+        </label>
+        <label>Folder configuration
+          <input name="folders" type="text" placeholder="up=ddl;views=projections">
+        </label>
+        <label>Environment
+          <input name="environment" type="text" placeholder="LOCAL">
+        </label>
+        <label>Repository path
+          <input name="repositoryPath" type="text">
+        </label>
+        <label>Version
+          <input name="version" type="text">
+        </label>
+        <label>Command timeout seconds
+          <input name="commandTimeout" type="number" min="0">
+        </label>
+        <label>Admin command timeout seconds
+          <input name="adminCommandTimeout" type="number" min="0">
+        </label>
+        <label>Verbosity
+          <select name="verbosity">
+            <option value="">Default</option>
+            <option>Trace</option>
+            <option>Debug</option>
+            <option>Information</option>
+            <option>Warning</option>
+            <option>Error</option>
+            <option>Critical</option>
+          </select>
+        </label>
+        <label>Log format
+          <select name="logFormat">
+            <option value="console">console</option>
+            <option value="auto">auto</option>
+            <option value="ci">ci</option>
+            <option value="github">github</option>
+            <option value="azure-devops">azure-devops</option>
+            <option value="teamcity">teamcity</option>
+          </select>
+        </label>
+      </div>
+      <label>User tokens, one key=value per line
+        <textarea name="userTokens"></textarea>
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <h2>Schemas this migration may change</h2>
+      <p class="note">Leave this empty to manage every schema. Select only your schemas and leave the vendor schema unchecked. Changed objects must name one of the selected schemas. Unqualified names are rejected. Drop and restore stay unavailable while any schema is selected, because they replace the whole database. The check reads script text. It does not inspect dynamic SQL, comments, strings, or dollar-quoted bodies. Reading another schema with SELECT is allowed. SQL Server and PostgreSQL can load schema names. Other databases accept names you type.</p>
+      <div class="actions">
+        <button type="button" id="loadSchemas" class="secondary">Load schemas</button>
+      </div>
+      <div id="schemas"></div>
+      <label>Add a schema name
+        <input name="extraSchema" type="text" placeholder="app">
+      </label>
+      <p id="schemaMessage" class="note"></p>
+    </fieldset>
+
+    <fieldset>
+      <h2>Run options</h2>
+      <div class="checks">
+        <label><input name="createDatabase" type="checkbox" checked> Create the database if it does not exist</label>
+        <label><input name="transaction" type="checkbox"> Run in a transaction</label>
+        <label><input name="dryRun" type="checkbox"> Dry run</label>
+        <label><input name="baseline" type="checkbox"> Baseline, record scripts without running them</label>
+        <label><input name="repairDrift" type="checkbox"> Repair drift</label>
+        <label><input name="runAllAnyTimeScripts" type="checkbox"> Run all anytime scripts</label>
+        <label><input name="upToDateCheck" type="checkbox"> Up-to-date check</label>
+        <label><input name="warnOnOneTimeScriptChanges" type="checkbox"> Warn and run changed one-time scripts</label>
+        <label><input name="warnAndIgnoreOnOneTimeScriptChanges" type="checkbox"> Warn and ignore changed one-time scripts</label>
+        <label><input name="disableTokenReplacement" type="checkbox"> Disable token replacement</label>
+        <label><input name="doNotStoreScriptsRunText" type="checkbox"> Do not store script text</label>
+        <label><input name="ignoreDirectoryNames" type="checkbox"> Order scripts by file name only</label>
+        <label><input name="drop" type="checkbox"> Drop the database before migrating</label>
+      </div>
+      <div class="grid">
+        <label>Restore backup path
+          <input name="restore" type="text">
+        </label>
+      </div>
+      <label>Restore file moves, one logical=destination per line
+        <textarea name="restoreMoves"></textarea>
+      </label>
+      <p id="wholeDatabase" class="warn" hidden>Drop and restore are off while managed schemas are selected. They would replace the vendor schema too.</p>
+    </fieldset>
+
+    <fieldset>
+      <h2>Commands</h2>
+      <div class="actions">
+        <button type="button" data-action="preview" class="secondary">Preview</button>
+        <button type="button" data-action="migrate">Migrate</button>
+        <button type="button" data-action="baseline" class="secondary">Baseline</button>
+        <button type="button" data-action="uptodate" class="secondary">Up-to-date check</button>
+        <button type="button" data-action="inspect-drift" class="secondary">Inspect drift</button>
+        <button type="button" data-action="repair-drift">Repair drift</button>
+        <button type="button" id="exportSchema" class="secondary">Export schema</button>
+      </div>
+      <p class="note">Inspect drift is a dry run with drift repair, so it reports drifted anytime views, procedures, functions, and triggers without changing them. Repair drift reapplies those scripts. Schema export writes a SQL Server database as T-SQL and uses the schemas selected above. With none selected, export includes every user schema.</p>
+    </fieldset>
+  </form>
+
+  <h2>Output</h2>
+  <p id="status" class="status"></p>
+  <pre id="log"></pre>
+  <h2>Schema script</h2>
+  <pre id="script"></pre>
+</main>
+<script>
+  const form = document.querySelector("#grate");
+  const schemaBox = document.querySelector("#schemas");
+  const schemaMessage = document.querySelector("#schemaMessage");
+  const log = document.querySelector("#log");
+  const script = document.querySelector("#script");
+  const status = document.querySelector("#status");
+  const extra = form.elements.extraSchema;
+
+  function checkedSchemas() {
+    const names = [...schemaBox.querySelectorAll("input:checked")].map((box) => box.value);
+    const typed = extra.value.trim();
+    if (typed && !names.some((name) => name.toLowerCase() === typed.toLowerCase())) names.push(typed);
+    return names;
+  }
+
+  function payload(action) {
+    const body = { action, managedSchemas: checkedSchemas() };
+    for (const field of form.elements) {
+      if (!field.name || field.name === "extraSchema") continue;
+      body[field.name] = field.type === "checkbox" ? field.checked : field.value;
+    }
+    if (body.managedSchemas.length > 0) {
+      body.drop = false;
+      body.restore = "";
+      body.restoreMoves = "";
+    }
+    return body;
+  }
+
+  function syncWholeDatabase() {
+    const limited = checkedSchemas().length > 0;
+    form.elements.drop.disabled = limited;
+    form.elements.restore.disabled = limited;
+    form.elements.restoreMoves.disabled = limited;
+    if (limited) form.elements.drop.checked = false;
+    document.querySelector("#wholeDatabase").hidden = !limited;
+  }
+
+  async function post(path, body) {
+    const response = await fetch(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Grate-Ui": "1" },
+      body: JSON.stringify(body)
+    });
+    const text = await response.text();
+    if (!response.ok) throw new Error(text);
+    return JSON.parse(text);
+  }
+
+  document.querySelector("#loadSchemas").addEventListener("click", async () => {
+    schemaMessage.textContent = "Loading schemas…";
+    const selected = new Set(checkedSchemas().map((name) => name.toLowerCase()));
+    try {
+      const result = await post("/api/schemas", payload("schemas"));
+      schemaBox.replaceChildren();
+      for (const name of result.schemas || []) {
+        const label = document.createElement("label");
+        const box = document.createElement("input");
+        box.type = "checkbox";
+        box.value = name;
+        box.checked = selected.has(name.toLowerCase());
+        box.addEventListener("change", syncWholeDatabase);
+        label.append(box, document.createTextNode(" " + name));
+        schemaBox.append(label);
+      }
+      schemaMessage.textContent = result.error || (result.schemas?.length ? "Uncheck the vendor schema." : "No schema names came back. Type the schemas you manage.");
+    } catch (error) {
+      schemaMessage.textContent = error.message;
+    }
+    syncWholeDatabase();
+  });
+
+  extra.addEventListener("input", syncWholeDatabase);
+  form.elements.drop.addEventListener("change", syncWholeDatabase);
+
+  for (const button of document.querySelectorAll("[data-action]")) {
+    button.addEventListener("click", async () => {
+      status.textContent = "Running…";
+      log.textContent = "";
+      try {
+        const result = await post("/api/run", payload(button.dataset.action));
+        status.textContent = result.exitCode === 0 ? "Completed." : "Finished with exit code " + result.exitCode + ".";
+        log.textContent = result.log || "";
+      } catch (error) {
+        status.textContent = "The command did not finish.";
+        log.textContent = error.message;
+      }
+    });
+  }
+
+  document.querySelector("#exportSchema").addEventListener("click", async () => {
+    const schemas = checkedSchemas();
+    if (schemas.length === 0 && !confirm("No schemas selected. Export every user schema, including a vendor schema?")) return;
+    status.textContent = "Exporting schema…";
+    try {
+      const result = await post("/api/export", {
+        connectionString: form.elements.connectionString.value,
+        accessToken: form.elements.accessToken.value,
+        managedSchemas: schemas
+      });
+      status.textContent = result.exitCode === 0 ? "Schema export completed." : "Schema export failed.";
+      script.textContent = result.script || "";
+      if (result.error) log.textContent = result.error;
+    } catch (error) {
+      status.textContent = "Schema export failed.";
+      log.textContent = error.message;
+    }
+  });
+</script>
+</body>
+</html>

@@ -110,7 +110,7 @@ public static class Program
         }
     }
 
-    private static ServiceProvider BuildServiceProvider(
+    internal static ServiceProvider BuildServiceProvider(
         CommandLineGrateConfiguration config, MigrationLoggerProvider? migrationLogger)
     {
         IServiceCollection services = new ServiceCollection();

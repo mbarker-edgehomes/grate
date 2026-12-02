@@ -77,6 +77,29 @@ public sealed partial class GrateConfigurationBuilder
     }
 
     /// <summary>
+    /// Limit changes to these schemas. Empty leaves every schema eligible.
+    /// </summary>
+    public GrateConfigurationBuilder WithManagedSchemas(params string[] schemas)
+    {
+        _grateConfiguration = _grateConfiguration with { ManagedSchemas = NormalizeManagedSchemas(schemas) };
+        return this;
+    }
+
+    private static IReadOnlyList<string> NormalizeManagedSchemas(IEnumerable<string> schemas)
+    {
+        var names = new List<string>();
+        foreach (var schema in schemas)
+        {
+            if (!string.IsNullOrWhiteSpace(schema))
+            {
+                names.Add(schema.Trim());
+            }
+        }
+
+        return names;
+    }
+
+    /// <summary>
     /// Specify the folder where the migration scripts are located. Default is the current directory.
     /// </summary>
     /// <param name="sqlFilesDirectory">Directory containing the grate subfolders.</param>

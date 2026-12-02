@@ -78,6 +78,7 @@ internal record GrateMigrator : IGrateMigrator
         var silent = dbMigrator.Configuration.Silent;
         var database = dbMigrator.Database;
         var config = dbMigrator.Configuration;
+        ManagedSchemaGuard.ThrowIfReplacesDatabase(config);
         IFoldersConfiguration knownFolders = config.Folders ?? throw new ArgumentException(nameof(config.Folders));
 
 

@@ -23,6 +23,18 @@ public record PostgreSqlDatabase : AnsiSqlDatabase
 
     public override bool SupportsDdlTransactions => true;
     public override bool SupportsSchemas => true;
+
+    public override async Task<IReadOnlyList<string>> ListUserSchemas()
+    {
+        return await QueryStrings(
+            """
+            SELECT nspname
+            FROM pg_namespace
+            WHERE nspname <> 'information_schema'
+              AND nspname NOT LIKE 'pg_%'
+            ORDER BY nspname
+            """);
+    }
     protected override DbConnection GetSqlConnection(string? connectionString) => new NpgsqlConnection(connectionString);
 
     public override Task RestoreDatabase(string backupPath)

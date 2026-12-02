@@ -30,6 +30,7 @@ internal sealed class MigrateCommand : RootCommand
         Options.Add(RunInTransaction);
         Options.Add(Environments);
         Options.Add(SchemaName);
+        Options.Add(ManagedSchemas);
         Options.Add(Silent);
         Options.Add(RepositoryPath);
         Options.Add(Version);
@@ -51,6 +52,7 @@ internal sealed class MigrateCommand : RootCommand
         Options.Add(Verbosity);
         Options.Add(LogFormat);
         Subcommands.Add(new SkillsCommand());
+        Subcommands.Add(new UiCommand());
 #if ALL_DATABASES || SQLSERVER_ONLY
         Subcommands.Add(new ExportSchemaCommand());
 #endif
@@ -115,6 +117,10 @@ internal sealed class MigrateCommand : RootCommand
             Transaction = parseResult.GetValue(RunInTransaction),
             Environment = parseResult.GetValue(Environments),
             SchemaName = parseResult.GetValue(SchemaName)!,
+            ManagedSchemas = (parseResult.GetValue(ManagedSchemas) ?? [])
+                .Where(name => !string.IsNullOrWhiteSpace(name))
+                .Select(name => name.Trim())
+                .ToArray(),
             NonInteractive = parseResult.GetValue(Silent),
             RepositoryPath = parseResult.GetValue(RepositoryPath),
             Version = parseResult.GetValue(Version) ?? defaults.Version,
@@ -288,6 +294,13 @@ the last one will expect the folders to be named 'folder1', 'folder2', and 'fold
         {
             Description = "The schema to use for the migration tables",
             DefaultValueFactory = _ => "grate"
+        };
+
+    private readonly Option<string[]> ManagedSchemas =
+        new("--managedschema")
+        {
+            Description = "Schema this migration may change. Repeat for each schema you manage. Omit to manage every schema. Changed objects must use one of these schemas. Unqualified names are rejected. Drop and restore are refused while this is set, because they replace the whole database. The check reads script text and does not inspect dynamic SQL, comments, strings, or dollar-quoted bodies. SELECT from another schema is still allowed.",
+            Arity = ArgumentArity.ZeroOrMore
         };
 
     private readonly Option<bool> Drop =

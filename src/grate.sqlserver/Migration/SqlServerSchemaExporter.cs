@@ -38,6 +38,11 @@ public static class SqlServerSchemaExporter
         ArgumentNullException.ThrowIfNull(output);
 
         await using var connection = new SqlConnection(connectionString);
+        if (!string.IsNullOrWhiteSpace(options?.AccessToken))
+        {
+            connection.AccessToken = options.AccessToken;
+        }
+
         await connection.OpenAsync(cancellationToken);
         var catalog = await ReadCatalogAsync(connection, cancellationToken);
         var filter = SchemaFilter(options);
@@ -1516,4 +1521,9 @@ public static class SqlServerSchemaExporter
 public sealed record SqlServerSchemaExportOptions
 {
     public IReadOnlyCollection<string>? Schemas { get; init; }
+
+    /// <summary>
+    /// Azure SQL access token. When set, it is applied to the connection instead of SQL authentication in the connection string.
+    /// </summary>
+    public string? AccessToken { get; init; }
 }

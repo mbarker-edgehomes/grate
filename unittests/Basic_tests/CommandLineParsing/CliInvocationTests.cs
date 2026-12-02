@@ -15,6 +15,9 @@ public sealed class CliInvocationTests
     [InlineData(new[] { "export-schema", "--help" }, "--connectionstring")]
     [InlineData(new[] { "export-schema", "--help" }, "--output")]
     [InlineData(new[] { "export-schema", "--help" }, "--schema")]
+    [InlineData(new[] { "export-schema", "--help" }, "--managedschema")]
+    [InlineData(new[] { "export-schema", "--help" }, "--accesstoken")]
+    [InlineData(new[] { "ui", "--help" }, "--port")]
     public async Task Help_succeeds_without_migration_configuration(string[] arguments, string expectedOption)
     {
         var result = await Invoke(arguments);

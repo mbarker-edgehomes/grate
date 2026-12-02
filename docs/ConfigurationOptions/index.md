@@ -53,6 +53,7 @@ shows how to pass the string at runtime and optionally supply an admin connectio
 | --databasetype<br>--dbt<br>--dt <mariadb \| oracle \| postgresql \| sqlite \| sqlserver> | sqlserver | Tells grate what type of database it is running on. |
 | -t<br>--transaction<br>--trx <transaction> | false | Run the migration in a transaction |
 | --sc<br>--schema<br>--schemaname &lt;schemaname&gt; | grate | The schema to use for the migration tables.  If you're upgrading from RoundhousE you'll probably want this! |
+| --managedschema &lt;schema&gt; | every schema | Schema this migration may change. Repeat for each schema you manage. Drop and restore are refused while it is set. See [Managed schemas](#managed-schemas). |
 | --drop | false | **Drop** - This instructs grate to remove the target database. Unlike RoundhousE grate will continue to run the migration scripts after the drop. |
 | --env<br>--environment <environment> | _(empty)_ | Environment Name - This allows grate to be environment aware and only run scripts that are in a particular environment based on the name of the script.  'something.ENV.LOCAL.sql' would only be run if --env=LOCAL was set. |
 | -w<br>--warnononetimescriptchanges | false | **WarnOnOneTimeScriptChanges** - Instructs grate to execute changed one time scripts(DDL / DML in Upfolder) that have previously been run against the database instead of failing. A warning is logged for each one time script that is rerun. |
@@ -96,6 +97,28 @@ In .NET, call `RestoreFrom(backupPath)` and
 `WithRestoreMoves(new RestoreFileMove(logicalName, destinationPath), ...)`
 on the `GrateConfigurationBuilder`.
 
+## Managed schemas
+
+Repeat `--managedschema` for each schema grate may change. Leave it unset to manage every schema, which is the existing behavior.
+
+```sh
+grate --connectionstring "..." --databasetype postgresql --managedschema app --managedschema billing
+```
+
+Scripts that create, alter, drop, or write objects outside that list fail before they run. Qualify every changed object with its schema. An unqualified name is rejected, because it would land in the connection's default schema. Temporary tables (`#name`) and variables (`@name`) are left alone. `SELECT` from another schema is still allowed, so a migration can read a vendor schema without changing it. `--drop` and `--restore` are refused, because they replace the whole database.
+
+The check reads the script text. It does not inspect dynamic SQL, comments, strings, or dollar-quoted bodies. Grate still creates its own history tables in `--schemaname` through its internal scripts. SQL Server and PostgreSQL can list user schemas from `grate ui`. Other providers accept the same typed names.
+
+`grate export-schema` accepts the same `--managedschema` flag and scripts only those SQL Server schemas. Omit it, and `--schema`, to export every user schema.
+
+## Local UI
+
+`grate ui` opens a localhost page for the same commands: migrate, preview, baseline, up-to-date check, drift inspection, drift repair, and SQL Server schema export. Choose the schemas to manage on that page. The page binds to `127.0.0.1` and can use `--port` when 5073 is taken.
+
+```sh
+grate ui
+```
+
 ## Export a SQL Server schema
 
 `export-schema` writes the current SQL Server database as T-SQL batches separated by `GO`.
@@ -105,7 +128,7 @@ It is part of the full grate tool and the SQL Server distribution.
 grate export-schema --connectionstring "Server=localhost;Database=app;User Id=sa;Password=secret;Encrypt=false" --output schema.sql
 ```
 
-Omit `--output` to write the script to standard output. Repeat `--schema` to export only those schemas:
+Omit `--output` to write the script to standard output. Repeat `--schema` or `--managedschema` to export only those schemas:
 
 ```sh
 grate export-schema --connectionstring "..." --schema sales --schema billing --output sales.sql

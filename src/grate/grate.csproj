@@ -153,6 +153,9 @@
     <EmbeddedResource Include="../../docs/skills/use-grate/**/*">
       <LogicalName>grate.skills.use-grate/%(RecursiveDir)%(Filename)%(Extension)</LogicalName>
     </EmbeddedResource>
+    <EmbeddedResource Include="Ui/index.html">
+      <LogicalName>grate.ui.index.html</LogicalName>
+    </EmbeddedResource>
   </ItemGroup>
 
   <Target Name="RequireBundledAgentSkill" BeforeTargets="PrepareForBuild">

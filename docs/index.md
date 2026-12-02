@@ -16,7 +16,8 @@ no EF migrations. It gives you full flexibility, and full control of your migrat
 all the fancy features of you particular database system. You are not constrained to any lowest common
 feature set of all supported databases.
 
-Use it from the command line, in CI/CD, in a container, or through its .NET
+Use it from the command line, in CI/CD, in a container, from the local
+[`grate ui`](ConfigurationOptions/index.md#local-ui) page, or through its .NET
 libraries. Start with [getting started](GettingStarted.md) or choose an
 [installation option](GettingGrate.md).
 

@@ -285,6 +285,20 @@ public class Basic_CommandLineParsing
         Assert.Equal(expected, cfg?.DoNotStoreScriptsRunText);
     }
 
+    [Fact]
+    public async Task ManagedSchemas_are_empty_until_requested()
+    {
+        var cfg = await ParseGrateConfiguration("");
+        Assert.Empty(cfg!.ManagedSchemas);
+    }
+
+    [Fact]
+    public async Task ManagedSchemas_keep_each_requested_schema()
+    {
+        var cfg = await ParseGrateConfiguration("--managedschema app --managedschema billing");
+        Assert.Equal(["app", "billing"], cfg!.ManagedSchemas);
+    }
+
     [Theory]
     [InlineData("", false)]
     [InlineData("--repairdrift", true)]

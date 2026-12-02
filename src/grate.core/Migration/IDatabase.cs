@@ -49,6 +49,11 @@ public interface IDatabase : IAsyncDisposable, ICloneable
     Task<string?> TryGetObjectDefinitions(string sql) => Task.FromResult<string?>(null);
 
     /// <summary>
+    /// User schema names visible on the open connection. Empty when this provider has no schema catalog.
+    /// </summary>
+    Task<IReadOnlyList<string>> ListUserSchemas() => Task.FromResult<IReadOnlyList<string>>([]);
+
+    /// <summary>
     /// Returns the definition fingerprint stored for <paramref name="scriptName"/>, or null when none is stored.
     /// </summary>
     Task<string?> GetDriftHash(string scriptName) => Task.FromResult<string?>(null);

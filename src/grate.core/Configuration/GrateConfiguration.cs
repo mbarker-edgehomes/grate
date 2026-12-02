@@ -37,6 +37,12 @@ public record GrateConfiguration
     public string SchemaName { get; init; } = "grate";
 
     /// <summary>
+    /// Schemas this migration may change. Empty means every schema, which is the historical behavior.
+    /// Grate's own history schema is created by its internal scripts and is not taken from this list.
+    /// </summary>
+    public IReadOnlyList<string> ManagedSchemas { get; init; } = [];
+
+    /// <summary>
     /// Table name to use for storing the migration history. Defaults to "ScriptsRun".
     /// </summary>
     public string ScriptsRunTableName { get; init; } = "ScriptsRun";

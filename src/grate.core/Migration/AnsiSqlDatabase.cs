@@ -573,6 +573,15 @@ WHERE script_name = @scriptName");
         return hash;
     }
 
+    public virtual Task<IReadOnlyList<string>> ListUserSchemas() =>
+        Task.FromResult<IReadOnlyList<string>>([]);
+
+    protected async Task<IReadOnlyList<string>> QueryStrings(string sql)
+    {
+        var names = await ActiveConnection.QueryAsync<string>(sql);
+        return names.ToArray();
+    }
+
     public async Task<string?> TryGetObjectDefinitions(string sql)
     {
         var references = SqlObjectReferenceParser.Parse(sql);
