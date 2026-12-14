@@ -113,7 +113,9 @@ The check reads the script text. It does not inspect dynamic SQL, comments, stri
 
 ## Local UI
 
-`grate ui` opens a localhost page for the same commands: migrate, preview, baseline, up-to-date check, drift inspection, drift repair, and SQL Server schema export. Choose the schemas to manage on that page. The page binds to `127.0.0.1` and can use `--port` when 5073 is taken.
+`grate ui` opens a local browser workspace. Set the database connection, script paths, and managed schemas once, then switch between migration, drift, and SQL Server schema export. The migration page lets you preview pending scripts, apply changes, baseline, or check whether the database is up to date. The results page shows the latest command output or exported SQL.
+
+The UI listens on `127.0.0.1`. Use `--port` to choose a port when 5073 is taken.
 
 ```sh
 grate ui
