@@ -3,249 +3,658 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>grate</title>
+  <title>Setup | grate</title>
   <style>
     :root {
       color-scheme: light dark;
-      --bg: #f4f1ea;
-      --ink: #1c1915;
-      --muted: #5c564c;
-      --line: #d9d0c3;
-      --panel: #fffdf8;
-      --accent: #0f6e56;
-      --accent-ink: #ffffff;
-      --warn: #8a4b08;
-      --warn-bg: #fff4e5;
-      --bad: #8d1d1d;
-      font-family: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+      font-family: system-ui, sans-serif;
+      line-height: 1.5;
+      --canvas: #f3f6f9;
+      --surface: #ffffff;
+      --soft: #f6f8fa;
+      --ink: #172235;
+      --muted: #4c5c70;
+      --line: #d6dfe8;
+      --control-line: #8292a5;
+      --accent: #006253;
+      --accent-hover: #004b40;
+      --on-accent: #ffffff;
+      --accent-soft: #e1f3ed;
+      --focus: #1764b0;
+      --warning: #713d09;
+      --warning-bg: #fff3df;
+      --error: #9b2637;
+      --error-bg: #fff0f2;
+      --terminal: #142031;
+      --terminal-ink: #e5edf5;
+      --radius: .85rem;
+      --gutter: clamp(1rem, 4vw, 2.5rem);
     }
+
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #171512;
-        --ink: #f3efe6;
-        --muted: #b7ad9e;
-        --line: #3a342c;
-        --panel: #221f1b;
-        --accent: #3cba8b;
-        --accent-ink: #102119;
-        --warn: #f0c48a;
-        --warn-bg: #3a2c1c;
-        --bad: #ffb4b4;
+        --canvas: #111925;
+        --surface: #1a2636;
+        --soft: #202e40;
+        --ink: #edf3f9;
+        --muted: #b0c0d2;
+        --line: #394a60;
+        --control-line: #8498af;
+        --accent: #8be2cb;
+        --accent-hover: #aff3e1;
+        --on-accent: #112822;
+        --accent-soft: #233f40;
+        --focus: #8fbeff;
+        --warning: #ffd49b;
+        --warning-bg: #392b20;
+        --error: #ffb7c3;
+        --error-bg: #432631;
+        --terminal: #111925;
+        --terminal-ink: #e5edf5;
       }
     }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--ink); }
-    main { max-width: 980px; margin: 0 auto; padding: 28px 20px 64px; }
-    h1 { font-size: 2.2rem; margin: 0 0 4px; letter-spacing: -0.03em; }
-    h2 { font-size: 1.15rem; margin: 0 0 12px; }
-    p { line-height: 1.45; }
-    .lede { color: var(--muted); margin-top: 0; max-width: 68ch; }
-    form { display: grid; gap: 16px; }
-    fieldset { border: 1px solid var(--line); background: var(--panel); border-radius: 12px; padding: 16px; }
-    label { display: grid; gap: 4px; font-size: 0.92rem; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
-    .checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px 16px; }
-    .checks label { display: flex; gap: 8px; align-items: flex-start; }
-    input, select, textarea, button { font: inherit; color: inherit; }
-    input[type="text"], input[type="number"], input[type="password"], select, textarea {
-      width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: transparent;
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); overflow-wrap: break-word; }
+    p, h1, h2, h3, dl, dd { margin: 0; }
+    h1, h2, h3 { line-height: 1.2; text-wrap: balance; }
+    h1 { font-size: clamp(2rem, 4vw, 2.75rem); letter-spacing: -.045em; }
+    h2, legend { font-size: 1.125rem; font-weight: 700; letter-spacing: -.015em; }
+    h3 { font-size: 1rem; }
+    a { color: var(--accent); }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+    :where(input, select, textarea, button) { font: inherit; color: inherit; }
+    :where(input:disabled, textarea:disabled, button:disabled) { cursor: not-allowed; opacity: .7; }
+    code, pre { font-family: ui-monospace, Menlo, Consolas, monospace; }
+    code { overflow-wrap: anywhere; }
+
+    .wrap { width: min(100%, 76rem); margin-inline: auto; padding-inline: var(--gutter); }
+    .skip-link { position: absolute; inset-block-start: .5rem; inset-inline-start: .5rem; z-index: 1; }
+    .skip-link:not(:focus) { clip-path: inset(50%); }
+    .masthead { background: #122033; color: #ecf4fc; }
+    .brand-row { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; padding-block: .9rem; }
+    .brand { display: flex; align-items: center; gap: .65rem; font-weight: 750; font-size: 1.3rem; letter-spacing: -.035em; }
+    .mark { border: 1px solid #3d746c; border-radius: .5rem; background: #203b43; color: #a3eddb; padding: .25rem .4rem; font: 700 .85rem/1.25 ui-monospace, monospace; }
+    .local { color: #c5d3e2; font-size: .875rem; }
+    .nav-band { background: var(--surface); border-bottom: 1px solid var(--line); }
+    .tabs { display: flex; flex-wrap: wrap; gap: .125rem .6rem; }
+    .tabs a { display: flex; align-items: center; min-height: 3rem; padding: .5rem .7rem; border-block-end: 3px solid transparent; color: var(--muted); font-weight: 650; text-decoration: none; }
+    .tabs a:hover { color: var(--ink); background: var(--soft); }
+    .tabs a[aria-current="page"] { border-block-end-color: var(--accent); color: var(--accent); }
+
+    .workspace { display: grid; gap: 1.5rem; align-items: start; padding-block: clamp(1.5rem, 4vw, 2.75rem) 3rem; }
+    .views, .panel, .output, .field { min-inline-size: 0; }
+    .view { display: grid; gap: 1rem; }
+    .page-intro { margin-block-end: .35rem; }
+    .page-intro p { margin-block-start: .55rem; max-width: 62ch; }
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(1rem, 3vw, 1.5rem); }
+    .panel > :not([hidden], :empty) ~ :not([hidden], :empty) { margin-block-start: .85rem; }
+    .fields, .choices, .options-body { display: grid; gap: 1rem; }
+    .fields { grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+    .wide { grid-column: 1 / -1; }
+    .field { display: grid; gap: .25rem; align-content: start; }
+    .field label, .choice label { font-weight: 650; }
+    .hint { color: var(--muted); font-size: .875rem; }
+    .field :where(input, select, textarea) {
+      display: block;
+      width: 100%;
+      min-height: 2.75rem;
+      margin-block-start: .2rem;
+      padding: .55rem .7rem;
+      border: 1px solid var(--control-line);
+      border-radius: .45rem;
+      background: var(--surface);
     }
-    textarea { min-height: 72px; resize: vertical; }
-    button { border: 0; border-radius: 999px; padding: 8px 14px; background: var(--accent); color: var(--accent-ink); cursor: pointer; }
-    button.secondary { background: transparent; color: var(--ink); border: 1px solid var(--line); }
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-    .note, .warn { font-size: 0.92rem; color: var(--muted); }
-    .warn { color: var(--warn); background: var(--warn-bg); padding: 10px 12px; border-radius: 8px; }
-    #schemas { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 8px 0; }
-    #log, #script { white-space: pre-wrap; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 0.82rem; background: #111; color: #f5f1e8; padding: 12px; border-radius: 8px; min-height: 80px; overflow: auto; }
-    .status { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.85rem; }
+    .field textarea { resize: vertical; }
+    .field :is(input, select, textarea):user-invalid { border-color: var(--error); }
+    .choice { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .65rem; align-items: start; }
+    .choice input { margin: .43rem .1rem 0; inline-size: 1rem; block-size: 1rem; accent-color: var(--accent); }
+    .choice label { display: block; min-height: 1.5rem; }
+    fieldset { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+    legend { margin-block-end: .65rem; padding: 0; }
+    details.options { padding: 0; }
+    details.options summary { min-height: 3rem; padding: .85rem clamp(1rem, 3vw, 1.5rem); cursor: pointer; font-weight: 700; }
+    details.options summary:hover { color: var(--accent); }
+    details.options .options-body { padding: 0 clamp(1rem, 3vw, 1.5rem) clamp(1rem, 3vw, 1.5rem); }
+    .option-group { border-block-start: 1px solid var(--line); padding-block-start: 1rem; }
+    .option-group h3 { margin-block-end: .85rem; }
+
+    .actions { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem; }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 2.75rem; padding: .55rem .9rem; border: 1px solid var(--control-line);
+      border-radius: .5rem; background: var(--surface); color: var(--ink);
+      cursor: pointer; font-weight: 650; text-align: center; text-decoration: none;
+    }
+    .button:hover:not(:disabled) { background: var(--soft); }
+    .primary { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+    .primary:hover:not(:disabled) { border-color: var(--accent-hover); background: var(--accent-hover); }
+    .command-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: .85rem; }
+    .command { display: grid; grid-template-rows: auto 1fr auto; justify-items: start; gap: .55rem; padding: 1rem; border: 1px solid var(--line); border-radius: .65rem; background: var(--soft); }
+    .command .button { margin-block-start: .25rem; }
+    .schema-grid { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .schema-grid label { display: flex; align-items: center; min-height: 2.75rem; gap: .45rem; padding: .4rem .65rem; border-radius: .45rem; border: 1px solid var(--line); overflow-wrap: anywhere; }
+    .schema-grid input { flex: none; margin: 0; accent-color: var(--accent); }
+    .status { border-radius: .5rem; padding: .7rem .85rem; background: var(--soft); }
+    .status[data-state="success"] { color: var(--accent); background: var(--accent-soft); }
+    .status[data-state="error"] { color: var(--error); background: var(--error-bg); }
+    .warning { border-radius: .5rem; padding: .7rem .85rem; color: var(--warning); background: var(--warning-bg); }
+    .output {
+      margin: .75rem 0 0; border-radius: .55rem; border: 1px solid var(--line); padding: 1rem;
+      max-block-size: 32rem; overflow: auto; background: var(--terminal); color: var(--terminal-ink);
+      font-size: .85rem; white-space: pre-wrap; overflow-wrap: anywhere;
+    }
+
+    .context { display: grid; gap: .85rem; }
+    .context dl { display: grid; gap: .7rem; }
+    .context dl > div + div { padding-block-start: .7rem; border-block-start: 1px solid var(--line); }
+    .context dt { font-size: .83rem; color: var(--muted); }
+    .context dd { margin-block-start: .1rem; font-size: .925rem; font-weight: 650; overflow-wrap: anywhere; }
+    .context a { justify-self: start; }
+
+    @media (min-width: 53rem) {
+      .workspace { grid-template-columns: minmax(0, 1fr) 16rem; }
+      .context { position: sticky; top: 1rem; }
+    }
+
+    @media (pointer: coarse) {
+      .choice label { min-height: 2.75rem; }
+    }
   </style>
 </head>
 <body>
-<main>
-  <h1>grate</h1>
-  <p class="lede">Local page for the grate commands. It listens on this machine only. Connection strings stay in this browser until you run a command.</p>
-  <form id="grate">
-    <fieldset>
-      <h2>Connection</h2>
-      <div class="grid">
-        <label>Database type
-          <select name="databaseType">
-            <option value="sqlserver">SQL Server</option>
-            <option value="postgresql">PostgreSQL</option>
-            <option value="mariadb">MariaDB / MySQL</option>
-            <option value="oracle">Oracle</option>
-            <option value="sqlite">SQLite</option>
-          </select>
-        </label>
-        <label>Connection string
-          <input name="connectionString" type="password" autocomplete="off" required>
-        </label>
-        <label>Admin connection string
-          <input name="adminConnectionString" type="password" autocomplete="off">
-        </label>
-        <label>Access token
-          <input name="accessToken" type="password" autocomplete="off">
-        </label>
-        <label>History schema <span class="note">--schemaname, default grate</span>
-          <input name="schemaName" type="text" value="grate">
-        </label>
-      </div>
-    </fieldset>
+<a class="skip-link button" href="#workspace">Skip to content</a>
+<header>
+  <div class="masthead">
+    <div class="wrap brand-row">
+      <div class="brand"><span class="mark" aria-hidden="true">&gt;_</span>grate</div>
+      <span class="local">Local database workspace</span>
+    </div>
+  </div>
+  <div class="nav-band">
+    <nav class="wrap tabs" aria-label="Workspace">
+      <a href="#setup" aria-current="page" data-page-link>Setup</a>
+      <a href="#migrations" data-page-link>Migrations</a>
+      <a href="#drift" data-page-link>Drift</a>
+      <a href="#export" data-page-link>Schema export</a>
+      <a href="#results" data-page-link>Results</a>
+    </nav>
+  </div>
+</header>
 
-    <fieldset>
-      <h2>Scripts</h2>
-      <div class="grid">
-        <label>SQL files directory
-          <input name="sqlFilesDirectory" type="text" placeholder="folder that contains up, views, sprocs">
-        </label>
-        <label>Output path
-          <input name="outputPath" type="text">
-        </label>
-        <label>Folder configuration
-          <input name="folders" type="text" placeholder="up=ddl;views=projections">
-        </label>
-        <label>Environment
-          <input name="environment" type="text" placeholder="LOCAL">
-        </label>
-        <label>Repository path
-          <input name="repositoryPath" type="text">
-        </label>
-        <label>Version
-          <input name="version" type="text">
-        </label>
-        <label>Command timeout seconds
-          <input name="commandTimeout" type="number" min="0">
-        </label>
-        <label>Admin command timeout seconds
-          <input name="adminCommandTimeout" type="number" min="0">
-        </label>
-        <label>Verbosity
-          <select name="verbosity">
-            <option value="">Default</option>
-            <option>Trace</option>
-            <option>Debug</option>
-            <option>Information</option>
-            <option>Warning</option>
-            <option>Error</option>
-            <option>Critical</option>
-          </select>
-        </label>
-        <label>Log format
-          <select name="logFormat">
-            <option value="console">console</option>
-            <option value="auto">auto</option>
-            <option value="ci">ci</option>
-            <option value="github">github</option>
-            <option value="azure-devops">azure-devops</option>
-            <option value="teamcity">teamcity</option>
-          </select>
-        </label>
-      </div>
-      <label>User tokens, one key=value per line
-        <textarea name="userTokens"></textarea>
-      </label>
-    </fieldset>
+<main id="workspace" class="wrap workspace" tabindex="-1">
+  <form id="grate" class="views" action="/api/run" method="post" novalidate autocomplete="off">
+    <noscript><p class="panel">Enable JavaScript to run grate from this page.</p></noscript>
 
-    <fieldset>
-      <h2>Schemas this migration may change</h2>
-      <p class="note">Leave this empty to manage every schema. Select only your schemas and leave the vendor schema unchecked. Changed objects must name one of the selected schemas. Unqualified names are rejected. Drop and restore stay unavailable while any schema is selected, because they replace the whole database. The check reads script text. It does not inspect dynamic SQL, comments, strings, or dollar-quoted bodies. Reading another schema with SELECT is allowed. SQL Server and PostgreSQL can load schema names. Other databases accept names you type.</p>
+    <section id="setup" class="view" data-page>
+      <div class="page-intro">
+        <h1 tabindex="-1">Setup</h1>
+        <p class="hint">Choose the database, migration scripts and schemas to use with grate.</p>
+      </div>
+
+      <div class="panel">
+        <fieldset>
+          <legend>Database connection</legend>
+          <div class="fields">
+            <div class="field">
+              <label for="databaseType">Database type</label>
+              <select id="databaseType" name="databaseType">
+                <option value="sqlserver">SQL Server</option>
+                <option value="postgresql">PostgreSQL</option>
+                <option value="mariadb">MariaDB / MySQL</option>
+                <option value="oracle">Oracle</option>
+                <option value="sqlite">SQLite</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="connectionString">Connection string <span class="hint">(required)</span></label>
+              <input id="connectionString" name="connectionString" type="password" required pattern=".*\S.*" aria-describedby="connectionHelp">
+            </div>
+            <p id="connectionHelp" class="hint wide">Credentials are sent to the local grate process when you load schemas or run a command.</p>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="panel">
+        <fieldset>
+          <legend>Migration scripts</legend>
+          <div class="fields">
+            <div class="field wide">
+              <label for="sqlFilesDirectory">SQL files directory</label>
+              <p id="filesHelp" class="hint">Path on this machine to your migration folders, such as <code>up</code> or <code>views</code>. Defaults to the directory where grate was started.</p>
+              <input id="sqlFilesDirectory" name="sqlFilesDirectory" type="text" aria-describedby="filesHelp" placeholder="./migrations">
+            </div>
+            <div class="field">
+              <label for="environment">Environment</label>
+              <p id="environmentHelp" class="hint">Selects environment-specific scripts.</p>
+              <input id="environment" name="environment" type="text" aria-describedby="environmentHelp" placeholder="LOCAL">
+            </div>
+            <div class="field">
+              <label for="version">Target version</label>
+              <p id="versionHelp" class="hint">Version to record in migration history.</p>
+              <input id="version" name="version" type="text" aria-describedby="versionHelp" placeholder="1.2.3">
+            </div>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="panel">
+        <h2>Schema scope</h2>
+        <p class="hint">Leave the list empty to include every user schema. Choose specific schemas to exclude others, such as a vendor schema.</p>
+        <div class="field">
+          <label for="extraSchema">Schema names</label>
+          <p id="schemasHelp" class="hint">Enter one name per line, or load names from SQL Server or PostgreSQL and choose from the list.</p>
+          <textarea id="extraSchema" name="extraSchema" rows="2" aria-describedby="schemasHelp" placeholder="app"></textarea>
+        </div>
+        <div class="actions">
+          <button type="button" id="loadSchemas" class="button" aria-describedby="schemasHelp">Load schemas</button>
+        </div>
+        <p id="schemaMessage" class="hint" role="status"></p>
+        <fieldset id="schemaChoices" hidden>
+          <legend>Schema choices</legend>
+          <div id="schemas" class="schema-grid"></div>
+        </fieldset>
+        <details>
+          <summary>How schema scope works</summary>
+          <p class="hint">Qualify changed objects with a selected schema. Reads from other schemas are allowed. The check examines SQL text and skips dynamic SQL, comments, strings and dollar-quoted bodies. Selecting any schema disables database drop and restore.</p>
+        </details>
+      </div>
+
+      <details class="panel options">
+        <summary>Advanced connection and script settings</summary>
+        <div class="options-body">
+          <fieldset class="option-group">
+            <legend>Connection and history</legend>
+            <div class="fields">
+              <div class="field">
+                <label for="adminConnectionString">Admin connection string</label>
+                <p id="adminHelp" class="hint">Separate credentials for administrative database operations.</p>
+                <input id="adminConnectionString" name="adminConnectionString" type="password" aria-describedby="adminHelp">
+              </div>
+              <div class="field">
+                <label for="accessToken">Access token</label>
+                <p id="tokenHelp" class="hint">Optional token for SQL Server authentication.</p>
+                <input id="accessToken" name="accessToken" type="password" aria-describedby="tokenHelp">
+              </div>
+              <div class="field">
+                <label for="schemaName">History schema</label>
+                <p id="historyHelp" class="hint">Where grate records its migration history.</p>
+                <input id="schemaName" name="schemaName" type="text" value="grate" aria-describedby="historyHelp">
+              </div>
+              <div class="field">
+                <label for="repositoryPath">Repository path</label>
+                <p id="repositoryHelp" class="hint">Source repository identifier to record with the version.</p>
+                <input id="repositoryPath" name="repositoryPath" type="text" aria-describedby="repositoryHelp">
+              </div>
+            </div>
+          </fieldset>
+          <fieldset class="option-group">
+            <legend>Script and output paths</legend>
+            <div class="fields">
+              <div class="field">
+                <label for="folders">Folder configuration</label>
+                <p id="foldersHelp" class="hint">Enter folder mappings or a path to a folder configuration file.</p>
+                <input id="folders" name="folders" type="text" aria-describedby="foldersHelp" placeholder="up=ddl;views=projections">
+              </div>
+              <div class="field">
+                <label for="outputPath">Migration artifacts directory</label>
+                <p id="outputHelp" class="hint">Local destination for artifacts such as copies of executed SQL.</p>
+                <input id="outputPath" name="outputPath" type="text" aria-describedby="outputHelp">
+              </div>
+              <div class="field wide">
+                <label for="userTokens">User tokens</label>
+                <p id="userTokensHelp" class="hint">Enter one <code>key=value</code> per line to replace matching <code>{{key}}</code> tokens in SQL.</p>
+                <textarea id="userTokens" name="userTokens" rows="3" aria-describedby="userTokensHelp"></textarea>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+      </details>
+
       <div class="actions">
-        <button type="button" id="loadSchemas" class="secondary">Load schemas</button>
+        <a class="button primary" href="#migrations" data-page-link>Continue to migrations</a>
       </div>
-      <div id="schemas"></div>
-      <label>Add a schema name
-        <input name="extraSchema" type="text" placeholder="app">
-      </label>
-      <p id="schemaMessage" class="note"></p>
-    </fieldset>
+    </section>
 
-    <fieldset>
-      <h2>Run options</h2>
-      <div class="checks">
-        <label><input name="createDatabase" type="checkbox" checked> Create the database if it does not exist</label>
-        <label><input name="transaction" type="checkbox"> Run in a transaction</label>
-        <label><input name="dryRun" type="checkbox"> Dry run</label>
-        <label><input name="baseline" type="checkbox"> Baseline, record scripts without running them</label>
-        <label><input name="repairDrift" type="checkbox"> Repair drift</label>
-        <label><input name="runAllAnyTimeScripts" type="checkbox"> Run all anytime scripts</label>
-        <label><input name="upToDateCheck" type="checkbox"> Up-to-date check</label>
-        <label><input name="warnOnOneTimeScriptChanges" type="checkbox"> Warn and run changed one-time scripts</label>
-        <label><input name="warnAndIgnoreOnOneTimeScriptChanges" type="checkbox"> Warn and ignore changed one-time scripts</label>
-        <label><input name="disableTokenReplacement" type="checkbox"> Disable token replacement</label>
-        <label><input name="doNotStoreScriptsRunText" type="checkbox"> Do not store script text</label>
-        <label><input name="ignoreDirectoryNames" type="checkbox"> Order scripts by file name only</label>
-        <label><input name="drop" type="checkbox"> Drop the database before migrating</label>
+    <section id="migrations" class="view" data-page hidden>
+      <div class="page-intro">
+        <h1 tabindex="-1">Migrations</h1>
+        <p class="hint">Preview scripts, apply changes or record a baseline for the database in Setup.</p>
       </div>
-      <div class="grid">
-        <label>Restore backup path
-          <input name="restore" type="text">
-        </label>
-      </div>
-      <label>Restore file moves, one logical=destination per line
-        <textarea name="restoreMoves"></textarea>
-      </label>
-      <p id="wholeDatabase" class="warn" hidden>Drop and restore are off while managed schemas are selected. They would replace the vendor schema too.</p>
-    </fieldset>
 
-    <fieldset>
-      <h2>Commands</h2>
-      <div class="actions">
-        <button type="button" data-action="preview" class="secondary">Preview</button>
-        <button type="button" data-action="migrate">Migrate</button>
-        <button type="button" data-action="baseline" class="secondary">Baseline</button>
-        <button type="button" data-action="uptodate" class="secondary">Up-to-date check</button>
-        <button type="button" data-action="inspect-drift" class="secondary">Inspect drift</button>
-        <button type="button" data-action="repair-drift">Repair drift</button>
-        <button type="button" id="exportSchema" class="secondary">Export schema</button>
+      <div class="panel">
+        <h2>Choose a command</h2>
+        <p class="warning" data-database-warning hidden></p>
+        <div class="command-grid">
+          <div class="command">
+            <h3>Preview changes</h3>
+            <p class="hint" id="previewHelp">Show which scripts would run without applying SQL or writing history.</p>
+            <button class="button" type="button" data-action="preview" aria-describedby="previewHelp">Preview</button>
+          </div>
+          <div class="command">
+            <h3>Apply migrations</h3>
+            <p class="hint" id="migrateHelp">Run pending scripts using the migration options on this page.</p>
+            <button class="button primary" type="button" data-action="migrate" aria-describedby="migrateHelp">Migrate</button>
+          </div>
+          <div class="command">
+            <h3>Check database status</h3>
+            <p class="hint" id="uptodateHelp">Check whether any scripts other than every-time scripts would run.</p>
+            <button class="button" type="button" data-action="uptodate" aria-describedby="uptodateHelp">Up-to-date check</button>
+          </div>
+          <div class="command">
+            <h3>Record existing scripts</h3>
+            <p class="hint" id="baselineHelp">Mark scripts as run in migration history without executing them.</p>
+            <button class="button" type="button" data-action="baseline" aria-describedby="baselineHelp">Baseline</button>
+          </div>
+        </div>
       </div>
-      <p class="note">Inspect drift is a dry run with drift repair, so it reports drifted anytime views, procedures, functions, and triggers without changing them. Repair drift reapplies those scripts. Schema export writes a SQL Server database as T-SQL and uses the schemas selected above. With none selected, export includes every user schema.</p>
-    </fieldset>
+
+      <div class="panel">
+        <fieldset>
+          <legend>Migration options</legend>
+          <div class="choices">
+            <div class="choice">
+              <input id="createDatabase" name="createDatabase" type="checkbox" checked>
+              <label for="createDatabase">Create database if missing</label>
+            </div>
+            <div class="choice">
+              <input id="transaction" name="transaction" type="checkbox" aria-describedby="transactionHelp">
+              <div>
+                <label for="transaction">Run in a transaction</label>
+                <p id="transactionHelp" class="hint">Works where the database provider supports transactions for schema changes.</p>
+              </div>
+            </div>
+          </div>
+        </fieldset>
+      </div>
+
+      <details class="panel options">
+        <summary>Advanced migration and logging options</summary>
+        <div class="options-body">
+          <div class="option-group">
+            <h3>Execution flags</h3>
+            <div class="choices">
+              <div class="choice">
+                <input id="dryRun" name="dryRun" type="checkbox" aria-describedby="dryRunHelp">
+                <div>
+                  <label for="dryRun">Dry run</label>
+                  <p id="dryRunHelp" class="hint">Preview execution. The Repair drift command turns this flag off.</p>
+                </div>
+              </div>
+              <div class="choice"><input id="baselineFlag" name="baseline" type="checkbox"><label for="baselineFlag">Record scripts without running them</label></div>
+              <div class="choice"><input id="repairDrift" name="repairDrift" type="checkbox"><label for="repairDrift">Repair drift during migration</label></div>
+              <div class="choice"><input id="upToDateCheck" name="upToDateCheck" type="checkbox"><label for="upToDateCheck">Use up-to-date check mode (dry run)</label></div>
+              <div class="choice"><input id="runAllAnyTimeScripts" name="runAllAnyTimeScripts" type="checkbox"><label for="runAllAnyTimeScripts">Run all anytime scripts, including unchanged scripts</label></div>
+            </div>
+          </div>
+          <div class="option-group">
+            <h3>Script handling</h3>
+            <div class="choices">
+              <div class="choice"><input id="warnOnOneTimeScriptChanges" name="warnOnOneTimeScriptChanges" type="checkbox"><label for="warnOnOneTimeScriptChanges">Warn and run changed one-time scripts</label></div>
+              <div class="choice"><input id="warnAndIgnoreOnOneTimeScriptChanges" name="warnAndIgnoreOnOneTimeScriptChanges" type="checkbox"><label for="warnAndIgnoreOnOneTimeScriptChanges">Warn and ignore changed one-time scripts</label></div>
+              <div class="choice"><input id="disableTokenReplacement" name="disableTokenReplacement" type="checkbox"><label for="disableTokenReplacement">Disable token replacement</label></div>
+              <div class="choice"><input id="doNotStoreScriptsRunText" name="doNotStoreScriptsRunText" type="checkbox"><label for="doNotStoreScriptsRunText">Omit full SQL text from migration history</label></div>
+              <div class="choice"><input id="ignoreDirectoryNames" name="ignoreDirectoryNames" type="checkbox"><label for="ignoreDirectoryNames">Order scripts by filename alone</label></div>
+            </div>
+          </div>
+          <div class="option-group">
+            <h3>Timeouts and logging</h3>
+            <div class="fields">
+              <div class="field">
+                <label for="commandTimeout">Command timeout (seconds)</label>
+                <input id="commandTimeout" name="commandTimeout" type="number" min="0">
+              </div>
+              <div class="field">
+                <label for="adminCommandTimeout">Admin command timeout (seconds)</label>
+                <input id="adminCommandTimeout" name="adminCommandTimeout" type="number" min="0">
+              </div>
+              <div class="field">
+                <label for="verbosity">Log level</label>
+                <select id="verbosity" name="verbosity">
+                  <option value="">Default</option>
+                  <option>Trace</option>
+                  <option>Debug</option>
+                  <option>Information</option>
+                  <option>Warning</option>
+                  <option>Error</option>
+                  <option>Critical</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="logFormat">Log format</label>
+                <select id="logFormat" name="logFormat">
+                  <option value="console">Console</option>
+                  <option value="auto">Auto</option>
+                  <option value="ci">Generic CI</option>
+                  <option value="github">GitHub Actions</option>
+                  <option value="azure-devops">Azure DevOps</option>
+                  <option value="teamcity">TeamCity</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="panel options">
+        <summary>Database drop and restore</summary>
+        <div class="options-body">
+          <p class="warning">Dropping or restoring replaces the target database. Verify the connection and backup before you run a migration with these options.</p>
+          <p id="wholeDatabase" class="warning" hidden>Drop and restore are disabled while specific schemas are selected in Setup.</p>
+          <div class="choice"><input id="drop" name="drop" type="checkbox"><label for="drop">Drop the target database before migrating</label></div>
+          <div class="field">
+            <label for="restore">Restore backup path</label>
+            <p id="restoreHelp" class="hint">Path to the backup as seen by the database server.</p>
+            <input id="restore" name="restore" type="text" aria-describedby="restoreHelp">
+          </div>
+          <div class="field">
+            <label for="restoreMoves">Restore file moves</label>
+            <p id="movesHelp" class="hint">For SQL Server, enter one <code>logical-name=destination-path</code> per line.</p>
+            <textarea id="restoreMoves" name="restoreMoves" rows="3" aria-describedby="movesHelp"></textarea>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section id="drift" class="view" data-page hidden>
+      <div class="page-intro">
+        <h1 tabindex="-1">Schema drift</h1>
+        <p class="hint">Check whether the database’s views, procedures, functions or triggers differ from grate’s recorded definitions.</p>
+      </div>
+      <div class="panel">
+        <h2>Inspect or repair</h2>
+        <p class="hint">Both commands use Setup and the options on the Migrations page.</p>
+        <p class="warning" data-database-warning hidden></p>
+        <div class="command-grid">
+          <div class="command">
+            <h3>Inspect changes</h3>
+            <p class="hint" id="inspectHelp">Preview the migration with drift repair enabled. Review the reported differences before making changes.</p>
+            <button class="button" type="button" data-action="inspect-drift" aria-describedby="inspectHelp">Inspect drift</button>
+          </div>
+          <div class="command">
+            <h3>Reapply script definitions</h3>
+            <p class="hint" id="repairHelp">Run a migration with drift repair enabled. It can apply pending scripts and reapply unchanged anytime scripts once to record their definitions.</p>
+            <button class="button primary" type="button" data-action="repair-drift" aria-describedby="repairHelp">Repair drift</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="export" class="view" data-page hidden>
+      <div class="page-intro">
+        <h1 tabindex="-1">Schema export</h1>
+        <p class="hint">Generate a T-SQL script for a SQL Server schema. The script appears in Results.</p>
+      </div>
+      <div class="panel">
+        <h2>Export database definitions</h2>
+        <p class="hint">The export includes supported database objects such as tables, views and procedures. Table rows are excluded. Choose schemas in Setup to limit the export.</p>
+        <p id="exportAvailability" class="warning" hidden>Choose SQL Server in Setup to export a schema.</p>
+        <div class="actions">
+          <button class="button primary" type="button" id="exportSchema" data-action="export">Export schema</button>
+          <a href="#setup" data-page-link>Review connection and schemas</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="results" class="view" data-page hidden>
+      <div class="page-intro">
+        <h1 tabindex="-1">Results</h1>
+        <p class="hint">Output from the latest command in this session.</p>
+      </div>
+      <div class="panel">
+        <h2 id="resultCommand">Command status</h2>
+        <p id="status" class="status" role="status">Run a migration, drift check or schema export to see its results here.</p>
+      </div>
+      <div id="logPanel" class="panel" hidden>
+        <h2 id="logHeading">Command output</h2>
+        <pre id="log" class="output" tabindex="0" role="region" aria-labelledby="logHeading"></pre>
+      </div>
+      <div id="scriptPanel" class="panel" hidden>
+        <h2 id="scriptHeading">Exported SQL</h2>
+        <pre id="script" class="output" tabindex="0" role="region" aria-labelledby="scriptHeading"></pre>
+      </div>
+    </section>
   </form>
 
-  <h2>Output</h2>
-  <p id="status" class="status"></p>
-  <pre id="log"></pre>
-  <h2>Schema script</h2>
-  <pre id="script"></pre>
+  <aside class="panel context" aria-labelledby="contextHeading">
+    <h2 id="contextHeading">Current setup</h2>
+    <dl>
+      <div><dt>Database</dt><dd id="summaryDatabase">SQL Server</dd></div>
+      <div><dt>Connection string</dt><dd id="summaryConnection">Required</dd></div>
+      <div><dt>SQL files directory</dt><dd id="summaryFiles">Current directory</dd></div>
+      <div><dt>Schema scope</dt><dd id="summarySchemas">All user schemas</dd></div>
+    </dl>
+    <p id="contextBusy" class="hint" hidden>A request is in progress.</p>
+    <a id="setupShortcut" href="#setup" data-page-link hidden>Edit setup</a>
+  </aside>
 </main>
+
 <script>
   const form = document.querySelector("#grate");
+  const fields = form.elements;
+  const pages = new Map([...form.querySelectorAll("[data-page]")].map(page => [page.id, page]));
+  const navLinks = [...document.querySelectorAll(".tabs a")];
+  const commands = [...form.querySelectorAll("[data-action]")];
   const schemaBox = document.querySelector("#schemas");
+  const schemaChoices = document.querySelector("#schemaChoices");
   const schemaMessage = document.querySelector("#schemaMessage");
+  const loadButton = document.querySelector("#loadSchemas");
+  const exportButton = document.querySelector("#exportSchema");
+  const databaseWarnings = [...document.querySelectorAll("[data-database-warning]")];
+  const status = document.querySelector("#status");
   const log = document.querySelector("#log");
   const script = document.querySelector("#script");
-  const status = document.querySelector("#status");
-  const extra = form.elements.extraSchema;
 
-  function checkedSchemas() {
-    const names = [...schemaBox.querySelectorAll("input:checked")].map((box) => box.value);
-    const typed = extra.value.trim();
-    if (typed && !names.some((name) => name.toLowerCase() === typed.toLowerCase())) names.push(typed);
-    return names;
+  let activePage;
+  let busy = false;
+  let connectionRevision = 0;
+  let loadedSchemas = false;
+
+  function showPage(id, { updateHistory = true, focus = true } = {}) {
+    const page = pages.get(id) ?? pages.get("setup");
+    activePage = page.id;
+    for (const view of pages.values()) view.hidden = view !== page;
+    for (const link of navLinks) {
+      if (link.hash === "#" + activePage) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    }
+    document.querySelector("#setupShortcut").hidden = activePage === "setup";
+    document.title = navLinks.find(link => link.hash === "#" + activePage).textContent + " | grate";
+    if (updateHistory && location.hash !== "#" + activePage) history.pushState(null, "", "#" + activePage);
+    if (focus) {
+      window.scrollTo(0, 0);
+      page.querySelector("h1").focus({ preventScroll: true });
+    }
   }
 
-  function payload(action) {
-    const body = { action, managedSchemas: checkedSchemas() };
-    for (const field of form.elements) {
-      if (!field.name || field.name === "extraSchema") continue;
-      body[field.name] = field.type === "checkbox" ? field.checked : field.value;
+  function showLocation() {
+    showPage(location.hash.slice(1), { updateHistory: false });
+  }
+
+  for (const link of document.querySelectorAll("[data-page-link]")) {
+    link.addEventListener("click", event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      showPage(link.hash.slice(1));
+    });
+  }
+
+  document.querySelector(".skip-link").addEventListener("click", event => {
+    event.preventDefault();
+    pages.get(activePage).querySelector("h1").focus();
+  });
+  window.addEventListener("popstate", showLocation);
+  window.addEventListener("hashchange", () => {
+    if (location.hash.slice(1) !== activePage) showLocation();
+  });
+
+  function selectedSchemaBoxes() {
+    return [...schemaBox.querySelectorAll("input:checked")].map(box => box.value);
+  }
+
+  function selectedSchemas() {
+    const names = new Set(selectedSchemaBoxes());
+    for (const name of fields.extraSchema.value.split(/\r?\n/).map(line => line.trim()).filter(Boolean)) {
+      names.add(name);
     }
-    if (body.managedSchemas.length > 0) {
-      body.drop = false;
-      body.restore = "";
-      body.restoreMoves = "";
+    return [...names];
+  }
+
+  function updateControls() {
+    const names = selectedSchemas();
+    const limited = names.length > 0;
+    fields.drop.disabled = limited;
+    fields.restore.disabled = limited;
+    fields.restoreMoves.disabled = limited;
+    if (limited) fields.drop.checked = false;
+    document.querySelector("#wholeDatabase").hidden = !limited;
+    const wholeDatabaseActions = [];
+    if (!limited && fields.drop.checked) wholeDatabaseActions.push("drop");
+    if (!limited && fields.restore.value.trim()) wholeDatabaseActions.push("restore");
+    for (const warning of databaseWarnings) {
+      warning.hidden = wholeDatabaseActions.length === 0;
+      warning.textContent = "Database " + wholeDatabaseActions.join(" and ") + " enabled in migration options.";
+    }
+
+    const database = fields.databaseType.value;
+    loadButton.disabled = busy || !["sqlserver", "postgresql"].includes(database);
+    for (const button of commands) button.disabled = busy;
+    exportButton.disabled = busy || database !== "sqlserver";
+    document.querySelector("#exportAvailability").hidden = database === "sqlserver";
+    document.querySelector("#contextBusy").hidden = !busy;
+
+    document.querySelector("#summaryDatabase").textContent = fields.databaseType.selectedOptions[0].text;
+    document.querySelector("#summaryConnection").textContent = fields.connectionString.validity.valid ? "Entered" : "Required";
+    document.querySelector("#summaryFiles").textContent = fields.sqlFilesDirectory.value.trim() || "Current directory";
+    document.querySelector("#summarySchemas").textContent = names.length > 0 ? names.join(", ") : "All user schemas";
+  }
+
+  function connectionPayload() {
+    return {
+      connectionString: fields.connectionString.value,
+      accessToken: fields.accessToken.value
+    };
+  }
+
+  function migrationPayload(action) {
+    const body = { action, managedSchemas: selectedSchemas() };
+    for (const field of fields) {
+      if (!field.name || field === fields.extraSchema || field.disabled) continue;
+      body[field.name] = field.type === "checkbox" ? field.checked : field.value;
     }
     return body;
   }
 
-  function syncWholeDatabase() {
-    const limited = checkedSchemas().length > 0;
-    form.elements.drop.disabled = limited;
-    form.elements.restore.disabled = limited;
-    form.elements.restoreMoves.disabled = limited;
-    if (limited) form.elements.drop.checked = false;
-    document.querySelector("#wholeDatabase").hidden = !limited;
+  function validate(controls) {
+    const invalid = [...controls].find(field => field.willValidate && !field.validity.valid);
+    if (!invalid) return true;
+    const details = invalid.closest("details");
+    if (details) details.open = true;
+    const page = invalid.closest("[data-page]");
+    if (activePage !== page.id) showPage(page.id, { focus: false });
+    invalid.reportValidity();
+    return false;
   }
 
   async function post(path, body) {
@@ -254,70 +663,135 @@
       headers: { "Content-Type": "application/json", "X-Grate-Ui": "1" },
       body: JSON.stringify(body)
     });
-    const text = await response.text();
-    if (!response.ok) throw new Error(text);
-    return JSON.parse(text);
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "The request failed (HTTP " + response.status + ").");
+    return result;
   }
 
-  document.querySelector("#loadSchemas").addEventListener("click", async () => {
-    schemaMessage.textContent = "Loading schemas…";
-    const selected = new Set(checkedSchemas().map((name) => name.toLowerCase()));
-    try {
-      const result = await post("/api/schemas", payload("schemas"));
-      schemaBox.replaceChildren();
-      for (const name of result.schemas || []) {
-        const label = document.createElement("label");
-        const box = document.createElement("input");
-        box.type = "checkbox";
-        box.value = name;
-        box.checked = selected.has(name.toLowerCase());
-        box.addEventListener("change", syncWholeDatabase);
-        label.append(box, document.createTextNode(" " + name));
-        schemaBox.append(label);
-      }
-      schemaMessage.textContent = result.error || (result.schemas?.length ? "Uncheck the vendor schema." : "No schema names came back. Type the schemas you manage.");
-    } catch (error) {
-      schemaMessage.textContent = error.message;
+  function renderSchemas(names) {
+    const selected = new Set(selectedSchemaBoxes());
+    const choices = new Set([...names, ...selected]);
+    schemaBox.replaceChildren();
+    for (const name of choices) {
+      const label = document.createElement("label");
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.value = name;
+      box.checked = selected.has(name);
+      label.append(box, document.createTextNode(name));
+      schemaBox.append(label);
     }
-    syncWholeDatabase();
-  });
-
-  extra.addEventListener("input", syncWholeDatabase);
-  form.elements.drop.addEventListener("change", syncWholeDatabase);
-
-  for (const button of document.querySelectorAll("[data-action]")) {
-    button.addEventListener("click", async () => {
-      status.textContent = "Running…";
-      log.textContent = "";
-      try {
-        const result = await post("/api/run", payload(button.dataset.action));
-        status.textContent = result.exitCode === 0 ? "Completed." : "Finished with exit code " + result.exitCode + ".";
-        log.textContent = result.log || "";
-      } catch (error) {
-        status.textContent = "The command did not finish.";
-        log.textContent = error.message;
-      }
-    });
+    schemaChoices.hidden = choices.size === 0;
   }
 
-  document.querySelector("#exportSchema").addEventListener("click", async () => {
-    const schemas = checkedSchemas();
-    if (schemas.length === 0 && !confirm("No schemas selected. Export every user schema, including a vendor schema?")) return;
-    status.textContent = "Exporting schema…";
+  function connectionEdited() {
+    connectionRevision += 1;
+    if (loadedSchemas) {
+      renderSchemas([]);
+      schemaMessage.textContent = "Connection changed. Previous selections are kept. Load schemas again for this connection.";
+      loadedSchemas = false;
+    }
+  }
+
+  for (const field of [fields.connectionString, fields.accessToken, fields.adminConnectionString]) {
+    field.addEventListener("input", connectionEdited);
+  }
+  fields.databaseType.addEventListener("change", connectionEdited);
+
+  loadButton.addEventListener("click", async () => {
+    if (busy || !validate([fields.connectionString])) return;
+    const body = {
+      ...connectionPayload(),
+      databaseType: fields.databaseType.value,
+      adminConnectionString: fields.adminConnectionString.value
+    };
+    const revision = connectionRevision;
+    busy = true;
+    updateControls();
+    schemaMessage.textContent = "Loading schema names…";
     try {
-      const result = await post("/api/export", {
-        connectionString: form.elements.connectionString.value,
-        accessToken: form.elements.accessToken.value,
-        managedSchemas: schemas
-      });
-      status.textContent = result.exitCode === 0 ? "Schema export completed." : "Schema export failed.";
-      script.textContent = result.script || "";
-      if (result.error) log.textContent = result.error;
+      const result = await post("/api/schemas", body);
+      if (revision !== connectionRevision) return;
+      if (result.error) throw new Error(result.error);
+      const names = result.schemas;
+      renderSchemas(names);
+      loadedSchemas = true;
+      schemaMessage.textContent = names.length ? "Choose the schemas to include." :
+        "No schema names found. You can enter the names manually.";
     } catch (error) {
-      status.textContent = "Schema export failed.";
-      log.textContent = error.message;
+      schemaMessage.textContent = "Could not load schemas. " + error.message;
+    } finally {
+      if (revision !== connectionRevision) {
+        schemaMessage.textContent = "Connection changed while loading. Load schemas again for this connection.";
+      }
+      busy = false;
+      updateControls();
     }
   });
+
+  function showOutput(element, value) {
+    element.textContent = value || "";
+    element.parentElement.hidden = !value;
+  }
+
+  function commandName(button, body) {
+    const name = button.textContent.trim();
+    const action = body.action;
+    const modifiers = [];
+    if (action !== "uptodate" && body.upToDateCheck) {
+      modifiers.push("up-to-date check", "dry run");
+    } else if (body.dryRun && !["preview", "inspect-drift", "repair-drift", "uptodate"].includes(action)) {
+      modifiers.push("dry run");
+    }
+    if (action !== "baseline" && body.baseline) modifiers.push("baseline");
+    if (body.repairDrift && !body.baseline && !["baseline", "inspect-drift", "repair-drift"].includes(action)) modifiers.push("drift repair");
+    return modifiers.length ? name + " (" + modifiers.join(", ") + ")" : name;
+  }
+
+  async function runCommand(button) {
+    if (busy || button.disabled) return;
+    const action = button.dataset.action;
+    const exporting = action === "export";
+    if (!validate(exporting ? [fields.connectionString] : fields)) return;
+    const schemas = selectedSchemas();
+    if (exporting && !schemas.length && !confirm("Export every user schema? This includes any vendor schemas.")) return;
+
+    const path = exporting ? "/api/export" : "/api/run";
+    const body = exporting ? { ...connectionPayload(), managedSchemas: schemas } : migrationPayload(action);
+    const name = exporting ? button.textContent.trim() : commandName(button, body);
+    busy = true;
+    updateControls();
+    document.querySelector("#resultCommand").textContent = name;
+    showOutput(log, "");
+    showOutput(script, "");
+    status.dataset.state = "running";
+    showPage("results");
+    status.textContent = name + " in progress…";
+
+    try {
+      const result = await post(path, body);
+      const succeeded = result.exitCode === 0;
+      status.dataset.state = succeeded ? "success" : "error";
+      status.textContent = succeeded ? name + " completed." : name + " finished with exit code " + result.exitCode + ".";
+      showOutput(log, exporting ? result.error : result.log);
+      if (exporting) showOutput(script, result.script);
+    } catch (error) {
+      status.dataset.state = "error";
+      status.textContent = name + " could not finish.";
+      showOutput(log, error.message);
+    } finally {
+      busy = false;
+      updateControls();
+    }
+  }
+
+  // A command runs only when its own button is activated.
+  for (const button of commands) button.addEventListener("click", () => runCommand(button));
+  form.addEventListener("submit", event => event.preventDefault());
+  form.addEventListener("input", updateControls);
+  form.addEventListener("change", updateControls);
+  updateControls();
+  showPage(location.hash.slice(1), { updateHistory: false, focus: false });
 </script>
 </body>
 </html>
